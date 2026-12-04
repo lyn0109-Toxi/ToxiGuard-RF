@@ -208,7 +208,7 @@ def show_results(records):
                                 customdata=custom,hovertemplate='%{y}<br>%{x:,.3f} '+currency+bi(' billion',' 십억')+'<br>%{customdata[1]} → %{customdata[2]}<extra></extra>'))
             fig.update_layout(title=currency, xaxis_title=bi('Revenue (billion)','매출 (십억 단위)'))
             chart(fig,'')
-        view=annual[['ticker','fiscal_year','period_end','currency','revenue','yoy_pct']].copy()
+        view=annual[['ticker','fiscal_year','period_start','period_end','currency','revenue','yoy_pct']].copy()
         view['revenue']=view.revenue/1e9
         view=export_table(view).rename(columns={bi('Revenue (original unit)','매출 (원 통화 단위)'):bi('Revenue (billion)','매출 (십억 단위)')})
         st.dataframe(view, hide_index=True, width='stretch',column_config={bi('YoY (%)','전년 대비 (%)'):st.column_config.NumberColumn(format='%.2f%%'),bi('Revenue (billion)','매출 (십억 단위)'):st.column_config.NumberColumn(format='%.3f')})

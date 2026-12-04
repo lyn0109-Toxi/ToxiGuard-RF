@@ -1,12 +1,56 @@
 """Interaction regressions for company selection, bilingual state and sources."""
 import copy
 import unittest
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import requests
 from streamlit.testing.v1 import AppTest
 
 from nora_ui import load_snapshot
+from nora_data import build_comparison
+
+
+class _Session(dict):
+    __getattr__ = dict.__getitem__
+    __setattr__ = dict.__setitem__
+
+
+class RevenuePeriodDisplayTests(unittest.TestCase):
+    def test_selected_year_displays_both_dates_in_both_languages(self):
+        import nora_ui
+        def row(ticker, year, start, end):
+            return dict(ticker=ticker, company=ticker, fiscal_year=year,
+                        period_start=start, period_end=end, currency='USD',
+                        revenue=1_000_000_000, concept='Revenues', taxonomy='us-gaap',
+                        accession='example', source_url='https://example.org/report')
+        records = [row('AAA',2025,'2025-01-01','2025-12-31'),
+                   row('BBB',2025,'2025-04-01','2026-03-31'),
+                   row('AAA',2024,'2024-01-01','2024-12-31'),
+                   row('CCC',2025,None,'2025-12-31'),
+                   row('DDD',2025,'2025-01-01',None)]
+        original = copy.deepcopy(records)
+        for lang in ('en','ko'):
+            with self.subTest(lang=lang):
+                fake = MagicMock()
+                fake.session_state = _Session(nora_year=2025, nora_selected=['AAA','BBB','CCC','DDD'], nora_retrieved={})
+                fake.columns.side_effect = lambda n: [MagicMock() for _ in range(n if isinstance(n,int) else len(n))]
+                fake.tabs.return_value = [MagicMock(),MagicMock(),MagicMock()]
+                fake.selectbox.return_value = 2025
+                with patch.object(nora_ui,'st',fake), patch.object(nora_ui,'bi',side_effect=lambda en,ko: ko if lang=='ko' else en), patch.object(nora_ui,'chart'), patch.object(nora_ui,'company_label',side_effect=lambda t:t):
+                    nora_ui.show_results(records)
+                view = fake.dataframe.call_args_list[0].args[0]
+                start, end = ('회계기간 시작','회계기간 종료') if lang=='ko' else ('Period start','Period end')
+                ticker = '티커' if lang=='ko' else 'Ticker'
+                self.assertEqual(set(view[ticker]), {'AAA','BBB'})
+                self.assertEqual(view.set_index(ticker).loc['AAA',start], '2025-01-01')
+                self.assertEqual(view.set_index(ticker).loc['BBB',start], '2025-04-01')
+                self.assertEqual(view.set_index(ticker).loc['BBB',end], '2026-03-31')
+                warnings = ' '.join(str(c.args[0]) for c in fake.warning.call_args_list)
+                self.assertIn('CCC',warnings)
+                self.assertIn('DDD',warnings)
+                self.assertIn('회계기간이 다릅니다' if lang=='ko' else 'different dates',warnings)
+        self.assertEqual(records,original)
+        self.assertEqual(set(build_comparison(records)['ticker']), {'AAA','BBB'})
 
 
 class NoraInteractionTests(unittest.TestCase):
