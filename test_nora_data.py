@@ -160,6 +160,15 @@ class ComparisonTests(unittest.TestCase):
         self.assertTrue(pd.isna(result.iloc[-1]["yoy_pct"]))
         self.assertEqual(result.iloc[-1]["comparability_note"], "nonconsecutive_periods")
 
+    def test_cagr_uses_a_continuous_comparable_window(self):
+        rows = [comparison_record(2020, 80), comparison_record(2023, 100),
+                comparison_record(2024, 110), comparison_record(2025, 121)]
+        result = build_comparison(rows).set_index("fiscal_year")
+        self.assertTrue(pd.isna(result.loc[2024, "cagr_pct"]))
+        self.assertEqual(result.loc[2025, "cagr_start_year"], 2023)
+        self.assertAlmostEqual(result.loc[2025, "cagr_pct"], 10)
+        self.assertEqual(result.loc[2025, "cagr_start_source_url"], rows[1]["source_url"])
+
     def test_currency_or_concept_change_suppresses_growth(self):
         for changes in ({"currency": "EUR"}, {"concept": "Revenues"}, {"taxonomy": "ifrs-full"}):
             with self.subTest(changes=changes):

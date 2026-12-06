@@ -1,6 +1,7 @@
 """Bilingual company revenue workspace; source records remain unmodified."""
 from __future__ import annotations
 
+import base64
 import json
 import os
 from datetime import datetime, timezone
@@ -11,11 +12,21 @@ import plotly.graph_objects as go
 import requests
 import streamlit as st
 
+from drug_catalog import sales_keys, search_drugs
+from drug_search_ui import render as render_drug_search
+from finance_analysis import render as render_valuation
+from financial_statements_ui import financial_facts, render as render_financial_statements
+from geographic_revenue_ui import render as render_geography
+from indication_revenue_ui import render as render_indications
+from issuer_risk_ui import render as render_risk, render_stress_inputs, render_stress_results
 from nora_data import build_comparison, fetch_company_revenue, search_companies
+from pipeline_ui import render as render_pipeline
+from product_revenue_ui import render as render_products
 from rf_i18n import bi
 
 COLORS = ['#127F82', '#4863A0', '#D78636', '#9A64A0', '#647F43', '#AD5E62']
 DATA_PATH = Path(__file__).parent / 'data' / 'revenue_snapshot.json'
+BRAND_ICON = Path(__file__).parent / 'assets' / 'toxiguard-icon.png'
 
 
 def load_snapshot():
@@ -40,19 +51,28 @@ def initialize():
 
 def style():
     st.markdown('''<style>
-    .stApp {background:#F5F7F9;color:#183044}
-    .block-container {max-width:1440px;padding-top:2.1rem;padding-bottom:3rem}
-    [data-testid="stSidebar"] {background:#fff;border-right:1px solid #E0E7EB}
-    [data-testid="stMetric"] {background:#fff;border:1px solid #E0E7EB;border-radius:14px;padding:17px}
-    [data-testid="stMetricValue"] {font-size:1.8rem;color:#127F82}
-    .nora-hero {background:#153549;border-radius:18px;padding:28px 32px;margin-bottom:22px}
+    .stApp {background:#eef4f5;color:#142d3b}
+    .block-container {max-width:1440px;padding-top:4rem;padding-bottom:3rem}
+    [data-testid="stSidebar"] {background:#f8fbfa;border-right:1px solid #dbe7e9}
+    [data-testid="stMetric"] {background:#fff;border:1px solid #dbe7e9;border-radius:16px;padding:17px;box-shadow:0 6px 20px #102f4010}
+    [data-testid="stMetricValue"] {font-size:1.8rem;color:#087a73}
+    .tg-brand {display:flex;align-items:center;gap:12px;margin-bottom:6px;font-size:1.55rem;font-weight:800;letter-spacing:-.045em}
+    .tg-brand img {width:42px;height:42px;border-radius:11px}
+    .nora-hero, .rf-hero {position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(125deg,#0b2534,#124956);border-radius:22px;padding:30px 34px;margin-bottom:16px;box-shadow:0 12px 28px #132c401a}
+    .nora-hero::before, .rf-hero::before {content:"";position:absolute;inset:-45% -10% -45% 42%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 52% 48%,#36dab35c,transparent 45%),repeating-radial-gradient(ellipse at center,#9dfff322 0 1px,transparent 2px 24px);transform:rotate(-12deg);animation:tg-drift 4s ease-out both}
+    @keyframes tg-drift {from {transform:translate(0,0) rotate(-12deg)} to {transform:translate(-7%,5%) rotate(0deg)}}
+    @media(prefers-reduced-motion:reduce) {.nora-hero::before,.rf-hero::before {animation:none}}
     .nora-hero h1 {font-size:2.25rem;line-height:1.25;color:white;margin:8px 0 10px;word-break:keep-all;overflow-wrap:break-word}
     .nora-hero p {color:#D2E1E8;margin:0;max-width:780px;font-size:1.04rem}
-    .nora-kicker {font-size:12px;letter-spacing:2px;color:#8FDBD3;font-weight:700}
-    .nora-brand {font-size:2rem;font-weight:800;letter-spacing:3px;color:#153549}
     button[data-baseweb="tab"] {font-size:1rem;padding:12px 18px}
     @media(max-width:700px) {.block-container{padding-top:4.5rem}.nora-hero{padding:20px}.nora-hero h1{font-size:1.65rem}}
     </style>''', unsafe_allow_html=True)
+
+
+def brand_header():
+    icon = base64.b64encode(BRAND_ICON.read_bytes()).decode('ascii')
+    st.markdown(f'<div class="tg-brand"><img src="data:image/png;base64,{icon}" alt="">ToxiGuard-RF</div>',
+                unsafe_allow_html=True)
 
 
 def company_label(ticker, language=None):
@@ -76,20 +96,27 @@ def cached_fetch(ticker, user_agent):
     return {'records':records,'retrieved_at':datetime.now(timezone.utc).isoformat()}
 
 
-def readable_error(exc):
-    if exc.__cause__ is not None:
-        return readable_error(exc.__cause__)
+def refresh_error_messages(exc):
+    if isinstance(exc, requests.exceptions.ProxyError):
+        return (
+            'The deployment proxy could not connect to data.sec.gov. Ask the operator to check outbound access.',
+            '배포 환경의 프록시가 data.sec.gov에 연결하지 못했습니다. 운영자에게 외부 접속 허용 설정을 확인해 달라고 요청하세요.',
+        )
     if isinstance(exc, requests.HTTPError) and exc.response is not None:
         status = exc.response.status_code
         if status == 403:
-            return bi('SEC blocked this connection (403). Try later or check the operator’s SEC contact setting.',
-                      'SEC가 현재 연결을 차단했습니다(403). 나중에 재시도하거나 운영자의 SEC 연락처 설정을 확인하세요.')
+            return (
+                'SEC rejected the request (403). Ask the operator to check the SEC contact setting and deployment network access.',
+                'SEC가 요청을 거부했습니다(403). 운영자에게 SEC 연락처와 배포 환경의 네트워크 설정을 확인해 달라고 요청하세요.',
+            )
         if status == 429:
-            return bi('SEC request limit reached. Please try again later.', 'SEC 요청 한도에 도달했습니다. 잠시 후 다시 시도하세요.')
+            return ('SEC request limit reached. Please try again later.', 'SEC 요청 한도에 도달했습니다. 잠시 후 다시 시도하세요.')
     if isinstance(exc, (requests.Timeout, requests.ConnectionError)):
-        return bi('Unable to connect to SEC. Please try again later.', 'SEC에 연결할 수 없습니다. 잠시 후 다시 시도하세요.')
-    return bi('Annual revenue could not be retrieved. Check the company’s original report.',
-              '연간 매출을 가져오지 못했습니다. 회사의 원문 보고서를 확인하세요.')
+        return ('Unable to connect to SEC. Please try again later.', 'SEC에 연결할 수 없습니다. 잠시 후 다시 시도하세요.')
+    if exc.__cause__ is not None:
+        return refresh_error_messages(exc.__cause__)
+    return ('Annual revenue could not be retrieved. Check the company’s original report.',
+            '연간 매출을 가져오지 못했습니다. 회사의 원문 보고서를 확인하세요.')
 
 
 def refresh_selected():
@@ -109,7 +136,7 @@ def refresh_selected():
                 st.session_state.nora_retrieved[ticker] = fetched['retrieved_at']
                 st.session_state.nora_errors.pop(ticker, None)
             except Exception as exc:
-                st.session_state.nora_errors[ticker] = readable_error(exc)
+                st.session_state.nora_errors[ticker] = refresh_error_messages(exc)
         failed = any(t in st.session_state.nora_errors for t in st.session_state.nora_selected)
         status.update(label=bi('Some companies could not be refreshed' if failed else 'Reports retrieved',
                                '일부 회사의 자료를 갱신하지 못했습니다' if failed else '공시 자료를 가져왔습니다'),
@@ -141,6 +168,9 @@ def export_table(df):
         'comparability_note':bi('Growth comparison basis','성장률 비교 기준'),
         'yoy_prior_revenue':bi('Prior revenue used for growth','성장률 계산에 사용한 전년 매출'),
         'yoy_prior_source_url':bi('Prior-period source','전년 매출 출처'),
+        'cagr_pct': bi('CAGR (%)', '연평균성장률 (%)'),
+        'cagr_start_year': bi('CAGR start fiscal year', '연평균성장률 시작 연도'),
+        'cagr_start_source_url': bi('CAGR starting-period source', '연평균성장률 시작 연도 출처'),
     }
     value_labels = {
         'official_report_snapshot':bi('Official report snapshot','공식 보고서 저장 자료'),
@@ -194,7 +224,18 @@ def show_results(records):
     cols[0].metric(bi('Companies with data','자료가 있는 회사'),f'{annual.ticker.nunique()} / {len(st.session_state.nora_selected)}')
     cols[1].metric(bi('Comparison year','비교 연도'),str(year))
     cols[2].metric(bi('Reporting currencies','공시 통화'),' · '.join(sorted(annual.currency.unique())))
-    tabs = st.tabs([bi('Revenue comparison','매출 비교'),bi('Annual trends','연간 추이'),bi('Sources & download','출처·다운로드')])
+    focus_products = st.session_state.pop('nora_show_products', False)
+    tabs = st.tabs([
+        bi('Revenue comparison', '매출 비교'),
+        bi('Annual trends', '연간 추이'),
+        bi('Sources & download', '출처·다운로드'),
+        bi('Major products', '주요 품목'),
+        bi('Countries & regions', '국가·지역'),
+        bi('Indications', '적응증'),
+        bi('Pipeline', '파이프라인'),
+        bi('Valuation', '기업가치'),
+        bi('Risk', '리스크'),
+    ], default=bi('Major products', '주요 품목') if focus_products else None)
     with tabs[0]:
         st.subheader(bi('Compare revenue in the same currency','같은 통화로 매출 비교'))
         if annual.currency.nunique()>1:
@@ -208,12 +249,22 @@ def show_results(records):
                                 customdata=custom,hovertemplate='%{y}<br>%{x:,.3f} '+currency+bi(' billion',' 십억')+'<br>%{customdata[1]} → %{customdata[2]}<extra></extra>'))
             fig.update_layout(title=currency, xaxis_title=bi('Revenue (billion)','매출 (십억 단위)'))
             chart(fig,'')
-        view=annual[['ticker','fiscal_year','period_end','currency','revenue','yoy_pct']].copy()
+        view=annual[['ticker','fiscal_year','period_end','currency','revenue','yoy_pct','cagr_pct',
+                     'cagr_start_year','source_url','cagr_start_source_url']].copy()
         view['revenue']=view.revenue/1e9
         view=export_table(view).rename(columns={bi('Revenue (original unit)','매출 (원 통화 단위)'):bi('Revenue (billion)','매출 (십억 단위)')})
-        st.dataframe(view, hide_index=True, width='stretch',column_config={bi('YoY (%)','전년 대비 (%)'):st.column_config.NumberColumn(format='%.2f%%'),bi('Revenue (billion)','매출 (십억 단위)'):st.column_config.NumberColumn(format='%.3f')})
-        st.caption(bi('A blank growth rate means a comparable prior annual period is unavailable. Revenue ranking uses reported values; it does not measure profitability.',
-                      '성장률이 비어 있으면 비교 가능한 직전 연간 자료가 없는 것입니다. 매출 순위는 공시 금액 기준이며 수익성을 나타내지 않습니다.'))
+        st.dataframe(view, hide_index=True, width='stretch', column_config={
+            bi('YoY (%)', '전년 대비 (%)'): st.column_config.NumberColumn(format='%.2f%%'),
+            bi('CAGR (%)', '연평균성장률 (%)'): st.column_config.NumberColumn(format='%.2f%%'),
+            bi('Revenue (billion)', '매출 (십억 단위)'): st.column_config.NumberColumn(format='%.3f'),
+            bi('Original report', '원문 보고서'): st.column_config.LinkColumn(display_text=bi('Open', '열기')),
+            bi('CAGR starting-period source', '연평균성장률 시작 연도 출처'):
+                st.column_config.LinkColumn(display_text=bi('Open', '열기')),
+        })
+        st.caption(bi(
+            'CAGR uses the earliest revenue in up to five consecutive comparable fiscal years, with at least two year-to-year intervals. Blank growth cells indicate insufficient comparable periods.',
+            '연평균성장률은 같은 기준으로 비교할 수 있는 연속 회계연도 최대 5개 중 첫해 매출을 기준으로 계산합니다. 연간 증감 구간이 2개 이상일 때 표시합니다. 빈칸은 비교 가능한 기간이 부족한 경우입니다.',
+        ))
     with tabs[1]:
         st.subheader(bi('Revenue over time','연도별 매출 변화'))
         history=df[df.fiscal_year.between(year-4,year)]
@@ -240,44 +291,83 @@ def show_results(records):
             st.markdown(f"**{company_label(ticker)}** · {row.period_start} → {row.period_end}")
             st.link_button(bi('Open original report','원문 보고서 열기'),str(row.source_url))
             st.caption(bi('Retrieved: ','자료 확인: ')+st.session_state.nora_retrieved.get(ticker,'—'))
+    tickers = st.session_state.nora_selected
+    totals = {
+        row['ticker']: row['revenue'] / 1e9
+        for row in load_snapshot()['records']
+        if row['fiscal_year'] == year and row['currency'] == 'USD'
+    }
+    with tabs[3]:
+        product_query = st.text_input(bi('Filter by ingredient or brand', '성분명·제품명으로 품목 필터'),
+                                      max_chars=120, key='product_query')
+        keys = sales_keys(search_drugs(product_query, tickers=tickers)) if product_query.strip() else None
+        if keys == set():
+            st.info(bi('No reported product lines match this name for the selected companies.',
+                       '선택한 회사의 공시 매출 품목에서 일치하는 이름이 없습니다.'))
+            st.button(bi('Search all medicines', '전체 의약품에서 검색'),
+                      on_click=st.session_state.update, kwargs={'nora_mode': 'drugs', 'drug_query': product_query})
+        else:
+            render_products(tickers, year, totals, product_keys=keys)
+    with tabs[4]:
+        render_geography(tickers, year)
+    with tabs[5]:
+        render_indications(tickers, year)
+    with tabs[6]:
+        pipeline_inputs = render_pipeline(tickers, year)
+    facts = financial_facts(tickers, year)
+    with tabs[8]:
+        render_risk(tickers)
+        render_financial_statements(tickers, year, facts)
+        stress_inputs = render_stress_inputs(tickers, year, totals, pipeline_inputs)
+    with tabs[7]:
+        scenarios = render_valuation(tickers, year, totals, pipeline_inputs=pipeline_inputs,
+                                     financial_facts=facts, stress_inputs=stress_inputs)
+    with tabs[8]:
+        render_stress_results(scenarios, year, stress_inputs=stress_inputs, pipeline_inputs=pipeline_inputs)
 
 
 def render(app):
     # Keep inputs when a workspace's widgets are temporarily absent. Streamlit
     # otherwise removes their keys at the end of the other workspace's run.
     persistent_keys=set(app.scenario_session_defaults(app.SCENARIOS['Custom project'])) | {
-        'nora_selected','nora_query','nora_candidate','nora_year',
+        'nora_selected','nora_query','nora_candidate','nora_year','product_chart_metric','product_market',
+        'pipeline_indication','product_query','drug_query','drug_revenue_year','drug_revenue_market','drug_revenue_chart_metric',
         'rf_scenario_template','lookup_query','lookup_year','lookup_product','rf_lookup_mode',
     }
     # Case editor values live in a durable dictionary; button/editor widget
     # states must not be assigned through session_state.
     persistent_keys.add('tel_case_strategy')
+    persistent_keys.update(key for key in st.session_state
+                           if key.startswith(('valuation_growth_', 'valuation_margin_', 'valuation_wacc_')))
+    persistent_keys.add('valuation_terminal_growth')
     for key in persistent_keys:
         if key in st.session_state:
             st.session_state[key]=st.session_state[key]
     initialize()
     st.session_state.setdefault('rf_lang','ko')
-    st.sidebar.markdown('<div class="nora-brand">NORA</div>',unsafe_allow_html=True)
-    st.sidebar.caption('PHARMA REVENUE INTELLIGENCE · 1.3.0')
+    style()
+    brand_header()
     st.sidebar.radio('Language / 언어',['ko','en'],format_func=lambda v:'한국어' if v=='ko' else 'English',key='rf_lang',horizontal=True)
     if 'nora_mode' not in st.session_state:
         st.session_state.nora_mode='telmisartan' if st.query_params.get('case')=='telmisartan' else 'companies'
     mode_labels={'companies':bi('Company revenue comparison','회사 매출 비교'),
+                 'drugs':bi('Drug search','의약품 검색'),
                  'forecast':bi('Product revenue scenarios','제품 매출 시나리오'),
                  'telmisartan':bi('Telmisartan case study','Telmisartan 사례 연구')}
-    mode=st.sidebar.radio(bi('Workspace','작업 화면'),['companies','forecast','telmisartan'],
+    mode=st.sidebar.radio(bi('Workspace','작업 화면'),list(mode_labels),
                           format_func=lambda v:mode_labels[v],key='nora_mode')
+    if mode=='drugs':
+        render_drug_search(load_snapshot()['records'])
+        return
     if mode=='telmisartan':
         from telmisartan_ui import render as render_case
-        style()
         render_case(app)
         return
     if mode=='forecast':
         from rf_ui import render as render_forecast
         render_forecast(app,show_language=False)
         return
-    style()
-    st.markdown(f'<div class="nora-hero"><div class="nora-kicker">NORA / COMPANY REVENUE</div><h1>{bi("Pharma revenue, in perspective.","제약회사 매출을 한눈에 비교하세요.")}</h1><p>{bi("Find a company. Compare annual revenue and growth. Follow every figure back to its original report.","회사를 검색하고 연간 매출과 성장률을 비교하세요. 모든 수치는 원문 보고서로 연결됩니다.")}</p></div>',unsafe_allow_html=True)
+    st.markdown(f'<div class="nora-hero"><h1>{bi("Pharma company comparison","제약회사 비교")}</h1><p>{bi("Explore reported sales, growing products, pipelines and company valuation.","공시 매출과 성장 품목, 파이프라인, 기업가치를 비교하세요.")}</p></div>',unsafe_allow_html=True)
     st.subheader(bi('Choose companies to compare','비교할 회사 선택'))
     query=st.text_input(bi('Company name or ticker','회사명 또는 티커'),placeholder=bi('Try Pfizer, Eli Lilly, MRK…','예: 화이자, 일라이 릴리, 머크, PFE'),key='nora_query')
     candidates=search_companies(query)
@@ -309,7 +399,10 @@ def render(app):
         if any(r.get('source_kind')=='official_report_snapshot' for r in rows):
             snapshot_tickers.append(ticker)
         if ticker in st.session_state.nora_errors:
-            st.warning(f'{ticker}: '+st.session_state.nora_errors[ticker]+bi(' Previously loaded data remains visible.' if rows else ' No data displayed.', ' 기존에 불러온 자료를 표시합니다.' if rows else ' 표시할 자료가 없습니다.'))
+            error = st.session_state.nora_errors[ticker]
+            message = error if isinstance(error, str) else bi(*error)
+            fallback = bi(' Previously loaded data remains visible.', ' 기존에 불러온 자료를 표시합니다.') if rows else bi(' No data is available.', ' 표시할 자료가 없습니다.')
+            st.warning(f'{ticker}: {message}{fallback}')
     if snapshot_tickers:
         date=load_snapshot().get('retrieved_at','')[:10]
         st.info(bi(f'Official report snapshot · checked {date} · '+', '.join(snapshot_tickers)+'. These saved annual figures are not a live feed.',

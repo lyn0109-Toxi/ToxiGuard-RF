@@ -314,7 +314,11 @@ def build_comparison(records: list[dict[str, Any]]) -> pd.DataFrame:
     currency/concept changes, nonpositive bases, and incompatible restatements
     leave YoY missing with a reason. No currency conversion is performed.
     """
-    columns = CANONICAL_COLUMNS + ["revenue_billions", "yoy_pct", "comparability_note", "yoy_prior_revenue", "yoy_prior_accession", "yoy_prior_source_url"]
+    columns = CANONICAL_COLUMNS + [
+        "revenue_billions", "yoy_pct", "comparability_note", "yoy_prior_revenue",
+        "yoy_prior_accession", "yoy_prior_source_url", "cagr_pct",
+        "cagr_start_year", "cagr_start_source_url",
+    ]
     groups: dict[tuple[str, str, str], list[dict[str, Any]]] = defaultdict(list)
     for record in records:
         if not record.get("ticker") or not _annual_period(record.get("period_start"), record.get("period_end")) or not _number(record.get("revenue")):
@@ -343,6 +347,7 @@ def build_comparison(records: list[dict[str, Any]]) -> pd.DataFrame:
         selected.append(best)
     selected.sort(key=lambda row: (row["ticker"], row["period_end"], row["period_start"]))
     previous: dict[str, dict[str, Any]] = {}
+    growth_windows: dict[str, list[tuple[int, float, str | None]]] = {}
     output = []
     for current in selected:
         row = dict(current, revenue_billions=float(current["revenue"]) / 1_000_000_000, yoy_pct=None, yoy_prior_revenue=None, yoy_prior_accession=None, yoy_prior_source_url=None)
@@ -372,10 +377,33 @@ def build_comparison(records: list[dict[str, Any]]) -> pd.DataFrame:
                     row["yoy_prior_source_url"] = baseline.get("source_url")
                     note = "same_filing_comparative" if matching else "consecutive_same_basis"
         row["comparability_note"] = note
+        row.update(cagr_pct=None, cagr_start_year=None, cagr_start_source_url=None)
+        start_revenue = row["yoy_prior_revenue"]
+        year = current.get("fiscal_year")
+        prior_year = prior.get("fiscal_year") if prior else None
+        window = growth_windows.get(current["ticker"], [])
+        if (start_revenue is not None and current["revenue"] > 0
+                and _number(year) and prior_year == year - 1):
+            if not window or window[-1][1] != start_revenue:
+                window = [(int(prior_year), start_revenue, row["yoy_prior_source_url"])]
+            window = [*window[-4:], (int(year), current["revenue"], current.get("source_url"))]
+            if len(window) >= 3:
+                first_year, first_revenue, first_source = window[0]
+                periods = int(year) - first_year
+                row.update(
+                    cagr_pct=((current["revenue"] / first_revenue) ** (1 / periods) - 1) * 100,
+                    cagr_start_year=first_year,
+                    cagr_start_source_url=first_source,
+                )
+        else:
+            window = []
+        growth_windows[current["ticker"]] = window
         output.append(row)
         previous[current["ticker"]] = current
     if not output:
         return pd.DataFrame(columns=columns)
     result = pd.DataFrame(output)
     result["yoy_pct"] = pd.to_numeric(result["yoy_pct"], errors="coerce")
+    result["cagr_pct"] = pd.to_numeric(result["cagr_pct"], errors="coerce")
+    result["cagr_start_year"] = pd.array(result["cagr_start_year"], dtype="Int64")
     return result

@@ -23,14 +23,6 @@ for import_path in (APP_DIR, WORKSPACE_ROOT):
     if str(import_path) not in sys.path:
         sys.path.insert(0, str(import_path))
 
-st.set_page_config(
-    page_title="NORA | Pharma Revenue Comparison",
-    page_icon="TG",
-    layout="wide",
-    initial_sidebar_state="auto",
-)
-
-
 SCENARIOS: dict[str, dict[str, Any]] = {
     "Custom project": {
         "company": "Example Pharma",
@@ -1198,6 +1190,13 @@ def build_html_report(
 
 def main() -> None:
     from nora_ui import render
+
+    st.set_page_config(
+        page_title="ToxiGuard-RF",
+        page_icon=str(APP_DIR / "assets" / "toxiguard-icon.png"),
+        layout="wide",
+        initial_sidebar_state="auto",
+    )
     render(sys.modules[__name__])
 
 

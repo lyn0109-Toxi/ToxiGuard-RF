@@ -1,0 +1,392 @@
+[
+  {
+    "brand": "Keytruda",
+    "ingredients": [
+      "pembrolizumab"
+    ],
+    "aliases": [
+      "키트루다",
+      "펨브롤리주맙"
+    ],
+    "source_url": "https://www.sec.gov/Archives/edgar/data/310158/000031015826000063/mrk-20251231.htm#i8a76267127a74bd7861180372b8f2b53_16",
+    "ticker": "MRK",
+    "product": "Keytruda"
+  },
+  {
+    "brand": "Keytruda Qlex",
+    "ingredients": [
+      "pembrolizumab",
+      "berahyaluronidase alfa-pmph"
+    ],
+    "aliases": [
+      "키트루다 큐렉스",
+      "키트루다큐렉스",
+      "펨브롤리주맙",
+      "berahyaluronidase alfa"
+    ],
+    "source_url": "https://www.sec.gov/Archives/edgar/data/310158/000031015826000063/mrk-20251231.htm#i8a76267127a74bd7861180372b8f2b53_16",
+    "ticker": "MRK",
+    "product": "Keytruda"
+  },
+  {
+    "brand": "Gardasil",
+    "ingredients": [
+      "human papillomavirus quadrivalent recombinant vaccine"
+    ],
+    "aliases": [
+      "가다실",
+      "HPV vaccine",
+      "HPV 백신",
+      "인유두종바이러스 백신"
+    ],
+    "source_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?query=GARDASIL",
+    "ticker": "MRK",
+    "product": "Gardasil / Gardasil 9"
+  },
+  {
+    "brand": "Gardasil 9",
+    "ingredients": [
+      "human papillomavirus 9-valent recombinant vaccine"
+    ],
+    "aliases": [
+      "가다실9",
+      "가다실 9",
+      "Silgard 9",
+      "실가드 9",
+      "HPV vaccine",
+      "HPV 백신",
+      "인유두종바이러스 백신"
+    ],
+    "source_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?query=GARDASIL+9",
+    "ticker": "MRK",
+    "product": "Gardasil / Gardasil 9"
+  },
+  {
+    "brand": "Januvia",
+    "ingredients": [
+      "sitagliptin phosphate"
+    ],
+    "aliases": [
+      "자누비아",
+      "시타글립틴",
+      "sitagliptin phosphate",
+      "sitagliptin"
+    ],
+    "source_url": "https://www.sec.gov/Archives/edgar/data/310158/000031015826000063/mrk-20251231.htm#i8a76267127a74bd7861180372b8f2b53_16",
+    "ticker": "MRK",
+    "product": "Januvia / Janumet"
+  },
+  {
+    "brand": "Janumet",
+    "ingredients": [
+      "sitagliptin phosphate",
+      "metformin hydrochloride"
+    ],
+    "aliases": [
+      "Janumet XR",
+      "자누메트",
+      "자누메트 XR",
+      "시타글립틴",
+      "메트포르민",
+      "metformin",
+      "metformin HCl",
+      "sitagliptin"
+    ],
+    "source_url": "https://www.sec.gov/Archives/edgar/data/310158/000031015826000063/mrk-20251231.htm#i8a76267127a74bd7861180372b8f2b53_16",
+    "ticker": "MRK",
+    "product": "Januvia / Janumet"
+  },
+  {
+    "brand": "Winrevair",
+    "ingredients": [
+      "sotatercept-csrk"
+    ],
+    "aliases": [
+      "윈레브에어",
+      "소타터셉트",
+      "sotatercept"
+    ],
+    "source_url": "https://www.sec.gov/Archives/edgar/data/310158/000031015826000063/mrk-20251231.htm#i8a76267127a74bd7861180372b8f2b53_16",
+    "ticker": "MRK",
+    "product": "Winrevair"
+  },
+  {
+    "brand": "Lagevrio",
+    "ingredients": [
+      "molnupiravir"
+    ],
+    "aliases": [
+      "라게브리오",
+      "몰누피라비르"
+    ],
+    "source_url": "https://www.sec.gov/Archives/edgar/data/310158/000031015826000063/mrk-20251231.htm#i8a76267127a74bd7861180372b8f2b53_16",
+    "ticker": "MRK",
+    "product": "Lagevrio"
+  },
+  {
+    "brand": "Mounjaro",
+    "ingredients": [
+      "tirzepatide"
+    ],
+    "aliases": [
+      "마운자로",
+      "터제파타이드",
+      "티르제파타이드"
+    ],
+    "source_url": "https://www.sec.gov/Archives/edgar/data/59478/000005947826000013/lly-20251231.htm#ie29e2ff1768b405fafd5fdbb3e5057f6_55",
+    "ticker": "LLY",
+    "product": "Mounjaro"
+  },
+  {
+    "brand": "Zepbound",
+    "ingredients": [
+      "tirzepatide"
+    ],
+    "aliases": [
+      "젭바운드",
+      "터제파타이드",
+      "티르제파타이드"
+    ],
+    "source_url": "https://www.sec.gov/Archives/edgar/data/59478/000005947826000013/lly-20251231.htm#ie29e2ff1768b405fafd5fdbb3e5057f6_55",
+    "ticker": "LLY",
+    "product": "Zepbound"
+  },
+  {
+    "brand": "Verzenio",
+    "ingredients": [
+      "abemaciclib"
+    ],
+    "aliases": [
+      "버제니오",
+      "아베마시클립",
+      "Verzenios"
+    ],
+    "source_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?query=VERZENIO",
+    "ticker": "LLY",
+    "product": "Verzenio"
+  },
+  {
+    "brand": "Trulicity",
+    "ingredients": [
+      "dulaglutide"
+    ],
+    "aliases": [
+      "트루리시티",
+      "둘라글루타이드"
+    ],
+    "source_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?query=TRULICITY",
+    "ticker": "LLY",
+    "product": "Trulicity"
+  },
+  {
+    "brand": "Jardiance",
+    "ingredients": [
+      "empagliflozin"
+    ],
+    "aliases": [
+      "자디앙",
+      "엠파글리플로진"
+    ],
+    "source_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?query=JARDIANCE",
+    "ticker": "LLY",
+    "product": "Jardiance"
+  },
+  {
+    "brand": "Glyxambi",
+    "ingredients": [
+      "empagliflozin",
+      "linagliptin"
+    ],
+    "aliases": [
+      "글릭삼비",
+      "엠파글리플로진",
+      "리나글립틴"
+    ],
+    "source_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?query=GLYXAMBI",
+    "ticker": "LLY",
+    "product": "Jardiance"
+  },
+  {
+    "brand": "Synjardy",
+    "ingredients": [
+      "empagliflozin",
+      "metformin hydrochloride"
+    ],
+    "aliases": [
+      "Synjardy XR",
+      "엠파글리플로진",
+      "메트포르민",
+      "metformin",
+      "metformin HCl"
+    ],
+    "source_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?query=SYNJARDY",
+    "ticker": "LLY",
+    "product": "Jardiance"
+  },
+  {
+    "brand": "Trijardy XR",
+    "ingredients": [
+      "empagliflozin",
+      "linagliptin",
+      "metformin hydrochloride"
+    ],
+    "aliases": [
+      "Trijardy",
+      "엠파글리플로진",
+      "리나글립틴",
+      "메트포르민",
+      "metformin",
+      "metformin HCl"
+    ],
+    "source_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?query=TRIJARDY+XR",
+    "ticker": "LLY",
+    "product": "Jardiance"
+  },
+  {
+    "brand": "Taltz",
+    "ingredients": [
+      "ixekizumab"
+    ],
+    "aliases": [
+      "탈츠",
+      "익세키주맙"
+    ],
+    "source_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?query=TALTZ",
+    "ticker": "LLY",
+    "product": "Taltz"
+  },
+  {
+    "brand": "Eliquis",
+    "ingredients": [
+      "apixaban"
+    ],
+    "aliases": [
+      "엘리퀴스",
+      "아픽사반"
+    ],
+    "source_url": "https://www.sec.gov/Archives/edgar/data/78003/000007800326000026/pfe-20251231.htm#i8b50a6660a8d4e9ca2cc36f05ea41a36_283",
+    "ticker": "PFE",
+    "product": "Eliquis"
+  },
+  {
+    "brand": "Comirnaty",
+    "ingredients": [
+      "COVID-19 vaccine, mRNA"
+    ],
+    "aliases": [
+      "코미나티",
+      "코미르나티",
+      "코로나19 mRNA 백신",
+      "SARS-CoV-2 mRNA vaccine"
+    ],
+    "source_url": "https://www.sec.gov/Archives/edgar/data/78003/000007800326000026/pfe-20251231.htm#i8b50a6660a8d4e9ca2cc36f05ea41a36_13",
+    "ticker": "PFE",
+    "product": "Comirnaty"
+  },
+  {
+    "brand": "Paxlovid",
+    "ingredients": [
+      "nirmatrelvir",
+      "ritonavir"
+    ],
+    "aliases": [
+      "팍스로비드",
+      "니르마트렐비르",
+      "리토나비르"
+    ],
+    "source_url": "https://www.sec.gov/Archives/edgar/data/78003/000007800326000026/pfe-20251231.htm#i8b50a6660a8d4e9ca2cc36f05ea41a36_139",
+    "ticker": "PFE",
+    "product": "Paxlovid"
+  },
+  {
+    "brand": "Abrysvo",
+    "ingredients": [
+      "respiratory syncytial virus vaccine"
+    ],
+    "aliases": [
+      "아브리스보",
+      "RSV vaccine",
+      "RSV 백신",
+      "호흡기세포융합바이러스 백신"
+    ],
+    "source_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?query=ABRYSVO",
+    "ticker": "PFE",
+    "product": "Abrysvo"
+  },
+  {
+    "brand": "Ibrance",
+    "ingredients": [
+      "palbociclib"
+    ],
+    "aliases": [
+      "입랜스",
+      "팔보시클립"
+    ],
+    "source_url": "https://www.sec.gov/Archives/edgar/data/78003/000007800326000026/pfe-20251231.htm#i8b50a6660a8d4e9ca2cc36f05ea41a36_139",
+    "ticker": "PFE",
+    "product": "Ibrance"
+  },
+  {
+    "brand": "Prevnar 13",
+    "ingredients": [
+      "pneumococcal 13-valent conjugate vaccine"
+    ],
+    "aliases": [
+      "Prevnar",
+      "Prevenar 13",
+      "프리베나",
+      "프리베나 13",
+      "폐렴구균 백신",
+      "pneumococcal vaccine"
+    ],
+    "source_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?query=PREVNAR+13",
+    "ticker": "PFE",
+    "product": "Prevnar family"
+  },
+  {
+    "brand": "Prevnar 20",
+    "ingredients": [
+      "pneumococcal 20-valent conjugate vaccine"
+    ],
+    "aliases": [
+      "Prevnar",
+      "Prevenar 20",
+      "프리베나",
+      "프리베나 20",
+      "폐렴구균 백신",
+      "pneumococcal vaccine"
+    ],
+    "source_url": "https://dailymed.nlm.nih.gov/dailymed/search.cfm?query=PREVNAR+20",
+    "ticker": "PFE",
+    "product": "Prevnar family"
+  },
+  {
+    "brand": "Vyndaqel",
+    "ingredients": [
+      "tafamidis meglumine"
+    ],
+    "aliases": [
+      "빈다켈",
+      "타파미디스메글루민",
+      "타파미디스",
+      "tafamidis"
+    ],
+    "source_url": "https://www.sec.gov/Archives/edgar/data/78003/000007800326000026/pfe-20251231.htm#i8b50a6660a8d4e9ca2cc36f05ea41a36_49",
+    "ticker": "PFE",
+    "product": "Vyndaqel family"
+  },
+  {
+    "brand": "Vyndamax",
+    "ingredients": [
+      "tafamidis"
+    ],
+    "aliases": [
+      "Vynmac",
+      "빈다맥스",
+      "타파미디스"
+    ],
+    "source_url": "https://www.sec.gov/Archives/edgar/data/78003/000007800326000026/pfe-20251231.htm#i8b50a6660a8d4e9ca2cc36f05ea41a36_49",
+    "ticker": "PFE",
+    "product": "Vyndaqel family"
+  }
+]

@@ -1,0 +1,141 @@
+{
+  "years": [2023, 2024, 2025],
+  "unit": "USD million",
+  "companies": {
+    "MRK": {
+      "sources": {
+        "current": "https://www.sec.gov/Archives/edgar/data/310158/000031015826000063/mrk-20251231.htm#i8a76267127a74bd7861180372b8f2b53_16",
+        "regional": "https://www.sec.gov/Archives/edgar/data/310158/000031015826000063/mrk-20251231.htm#i8a76267127a74bd7861180372b8f2b53_202"
+      },
+      "products": {
+        "Keytruda": {
+          "world": [25011, 29482, 31680],
+          "us": [15114, 17872, 18867],
+          "international": [9897, 11610, 12814],
+          "scope_en": "Keytruda / Keytruda Qlex combined",
+          "scope_ko": "Keytruda / Keytruda Qlex 합산"
+        },
+        "Gardasil / Gardasil 9": {
+          "world": [8886, 8583, 5233],
+          "us": [2083, 2425, 2641],
+          "international": [6803, 6158, 2592]
+        },
+        "Januvia / Janumet": {
+          "world": [3366, 2268, 2544],
+          "us": [1374, 630, 1267],
+          "international": [1993, 1639, 1277]
+        },
+        "Winrevair": {
+          "world": [null, 419, 1443],
+          "us": [null, 408, 1358],
+          "international": [null, 11, 85]
+        },
+        "Lagevrio": {
+          "world": [1428, 964, 380],
+          "us": [10, 176, 101],
+          "international": [1418, 787, 278],
+          "world_source": "regional"
+        }
+      }
+    },
+    "LLY": {
+      "prior_source_through": 2024,
+      "sources": {
+        "current": "https://www.sec.gov/Archives/edgar/data/59478/000005947826000013/lly-20251231.htm#ie29e2ff1768b405fafd5fdbb3e5057f6_61",
+        "regional": "https://www.sec.gov/Archives/edgar/data/59478/000005947826000013/lly-20251231.htm#ie29e2ff1768b405fafd5fdbb3e5057f6_100",
+        "prior": "https://www.sec.gov/Archives/edgar/data/59478/000005947825000067/lly-20241231.htm#i34e43bfda1e54e63806263d62104c693_61",
+        "regional_prior": "https://www.sec.gov/Archives/edgar/data/59478/000005947825000067/lly-20241231.htm#i34e43bfda1e54e63806263d62104c693_100"
+      },
+      "products": {
+        "Mounjaro": {
+          "world": [5163.1, 11540.1, 22965],
+          "us": [4834.2, 8949.9, 13651],
+          "international": [328.9, 2590.2, 9315]
+        },
+        "Zepbound": {
+          "world": [175.8, 4925.7, 13542],
+          "us": [175.8, 4925.7, 13484],
+          "international": [null, null, 58]
+        },
+        "Verzenio": {
+          "world": [3863.4, 5306.6, 5723],
+          "us": [2509.0, 3420.6, 3464],
+          "international": [1354.3, 1886.0, 2259]
+        },
+        "Trulicity": {
+          "world": [7132.6, 5253.5, 4276],
+          "us": [5433.3, 3693.8, 2914],
+          "international": [1699.2, 1559.7, 1362],
+          "world_source": "regional",
+          "scope_en": "2025 worldwide amount is the sum of the two reported geographic amounts",
+          "scope_ko": "2025년 전 세계 금액은 공시된 두 지역 금액 합산"
+        },
+        "Jardiance": {
+          "world": [2744.7, 3340.9, 3431],
+          "us": [1600.4, 1597.5, 1582],
+          "international": [1144.2, 1743.4, 1849],
+          "world_source": "regional",
+          "scope_en": "Product family as reported by Lilly, including collaboration revenue. 2025 worldwide amount is the sum of the two reported geographic amounts",
+          "scope_ko": "협업 매출을 포함한 릴리 공시 제품군. 2025년 전 세계 금액은 공시된 두 지역 금액 합산"
+        },
+        "Taltz": {
+          "world": [2759.6, 3260.4, 3563],
+          "us": [1831.6, 2152.3, 2333],
+          "international": [928.0, 1108.1, 1230],
+          "world_source": "regional",
+          "scope_en": "2025 worldwide amount is the sum of the two reported geographic amounts",
+          "scope_ko": "2025년 전 세계 금액은 공시된 두 지역 금액 합산"
+        }
+      }
+    },
+    "PFE": {
+      "prior_source_through": 2023,
+      "sources": {
+        "current": "https://www.sec.gov/Archives/edgar/data/78003/000007800326000026/pfe-20251231.htm#i8b50a6660a8d4e9ca2cc36f05ea41a36_295",
+        "regional": "https://www.sec.gov/Archives/edgar/data/78003/000007800326000026/pfe-20251231.htm#i8b50a6660a8d4e9ca2cc36f05ea41a36_124",
+        "regional_prior": "https://www.sec.gov/Archives/edgar/data/78003/000007800325000054/pfe-20241231.htm#i8531e747ebb543f3bf818166f157d26a_121"
+      },
+      "products": {
+        "Eliquis": {
+          "world": [6747, 7366, 7961],
+          "us": [4228, 4803, 5148],
+          "international": [2519, 2563, 2813],
+          "scope_en": "Pfizer's reported alliance and product revenue",
+          "scope_ko": "화이자가 공시한 제휴 및 제품 매출"
+        },
+        "Comirnaty": {
+          "world": [11220, 5353, 4367],
+          "us": [2404, 2004, 1663],
+          "international": [8816, 3349, 2705]
+        },
+        "Paxlovid": {
+          "world": [1279, 5716, 2362],
+          "us": [-1289, 4616, 1891],
+          "international": [2568, 1100, 470],
+          "scope_en": "Reported revenue includes the 2023 U.S. revenue reversal",
+          "scope_ko": "공시 매출에 2023년 미국 매출 환입 포함"
+        },
+        "Abrysvo": {
+          "world": [890, 755, 1033],
+          "us": [888, 594, 542],
+          "international": [2, 160, 491]
+        },
+        "Ibrance": {
+          "world": [4753, 4367, 4122],
+          "us": [3151, 2849, 2710],
+          "international": [1602, 1518, 1412]
+        },
+        "Prevnar family": {
+          "world": [6501, 6411, 6494],
+          "us": [4265, 4233, 4151],
+          "international": [2236, 2178, 2342]
+        },
+        "Vyndaqel family": {
+          "world": [3321, 5451, 6380],
+          "us": [1863, 3547, 3834],
+          "international": [1458, 1904, 2546]
+        }
+      }
+    }
+  }
+}

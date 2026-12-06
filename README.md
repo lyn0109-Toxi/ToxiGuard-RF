@@ -1,6 +1,6 @@
-# NORA — Pharma Revenue Comparison
+# ToxiGuard-RF — Pharma Company Comparison
 
-NORA opens with company revenue comparison. Search 18 supported pharmaceutical
+ToxiGuard-RF opens with company revenue comparison. Search 18 supported pharmaceutical
 issuers by Korean/English name, ticker, or CIK; select up to six; compare annual
 reported revenue and year-over-year growth; inspect fiscal periods and sources;
 download a CSV. English and Korean are supported. The existing ToxiGuard product
@@ -29,8 +29,39 @@ included with the rows.
 
 The wider registry supports SEC refresh for 18 issuers. Search availability does
 not guarantee that an annual revenue tag is available for that company. Domestic
-Korean companies/DART, currency conversion, quarterly/TTM comparison, and product
-or indication revenue comparison are not connected in this company workspace.
+Korean companies/DART, currency conversion and quarterly/TTM comparisons are
+outside the current coverage.
+
+## Compare products, markets and company fundamentals
+
+The detailed tabs use SEC annual filings for MRK, LLY and PFE.
+
+- **Revenue comparison and Major products** compare reported sales, YoY growth and CAGR across comparable periods. Product rows add their contribution to year-over-year company growth in the same geography, calculated as the product sales change divided by prior-year company revenue. Global rows also show each product line's share of consolidated revenue.
+- **Countries & regions** compares disclosed locations and market groups. U.S. and ex-U.S. totals are available for all three issuers. Separate China and Japan amounts are available for MRK and LLY. Keep each issuer's geographic attribution and regional boundaries in view.
+- **Indications** links selected marketed product lines to disclosed uses and shows full product revenue and growth. Product revenues cannot be allocated to individual uses from these tables.
+- **Pipeline** compares selected candidates and marketed peers by indication, with filing dates and sources. Select one candidate per company and enter probability of success, launch year and mature annual sales to include its expected revenue in the valuation.
+- **Valuation** compares 3–5 years of sales, FCFF and enterprise value using base, upside and downside scenarios. Sales growth, FCFF margin, WACC and terminal growth are editable. Scenario values are measured at fiscal year-end, and the sensitivity grid varies both WACC and terminal growth.
+- **Risk** models exclusivity loss, price pressure, pipeline delay and additional debt payments. It includes reported cash-flow and debt measures and, for the FY2025 anchor, company-specific 2026–2030 maturity references. Results flag FCFF shortfalls relative to modeled debt due, annual FCFF declines of more than 20%, and enterprise-value declines of at least 15% against the base. These thresholds are classroom assumptions.
+
+The original filing links and calculation scope appear in the app. The SEC
+refresh button updates company revenue only. Other tabs use the bundled,
+source-linked snapshots.
+
+## Drug search
+
+Select **Drug search** in the sidebar and enter an active ingredient or brand
+name. Examples include tirzepatide, Keytruda, semaglutide, and acetaminophen.
+Selected medicines also have Korean aliases such as 티르제파타이드, 키트루다, 오젬픽,
+and 타이레놀. The catalog uses bundled FDA snapshots and SEC filing and label
+references. [Catalog sources and coverage](data/DRUG_CATALOG_SOURCES.md)
+
+Results linked to the SEC snapshot show the annual revenue and growth of the
+original reported line. Distinct brands can map to the same product family.
+The **Major products** tab can filter the currently selected companies by the
+same ingredient and brand names.
+
+From matching drug results, **Compare companies linked to these results**
+opens the company comparison with the selected year and product filter.
 
 ## SEC refresh
 
@@ -44,11 +75,9 @@ SEC_USER_AGENT = "Organization contact@example.org"
 Replace the example with a real operator contact; do not commit secrets. Without
 configuration, the client truthfully identifies NORA and this repository URL.
 SEC may deny a deployment's network/IP even when the header is configured.
-During this release validation, live Company Facts requests returned HTTP 403.
-The app explicitly reports failure and retains the original source/date of any
-previously loaded data. It never presents a saved snapshot as a successful live
-refresh. Successful results are cached for one hour with their original retrieval
-timestamp; companies are loaded sequentially.
+The app reports failures and retains the original source and date of any
+previously loaded data. Successful results are cached for one hour with their
+original retrieval timestamp. Companies are loaded sequentially.
 
 ## Comparison rules
 

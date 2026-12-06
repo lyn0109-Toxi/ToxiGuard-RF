@@ -1,0 +1,172 @@
+{
+  "sources": {
+    "ABBV": [
+      "2026-02-20",
+      "https://www.sec.gov/Archives/edgar/data/1551152/000155115226000008/abbv-20251231.htm#ie62262c59e244c2d87de29d0bdf7867c_13"
+    ],
+    "LLY": [
+      "2026-02-12",
+      "https://www.sec.gov/Archives/edgar/data/59478/000005947826000013/lly-20251231.htm#ie29e2ff1768b405fafd5fdbb3e5057f6_16"
+    ],
+    "MRK": [
+      "2026-02-24",
+      "https://www.sec.gov/Archives/edgar/data/310158/000031015826000063/mrk-20251231.htm#i8a76267127a74bd7861180372b8f2b53_16"
+    ],
+    "NVO": [
+      "2026-02-04",
+      "https://www.sec.gov/Archives/edgar/data/353278/000035327826000012/nvo-20251231.htm#i0f3f951e138441a9b7f6bc63938bdb48_25"
+    ],
+    "PFE": [
+      "2026-02-26",
+      "https://www.sec.gov/Archives/edgar/data/78003/000007800326000026/pfe-20251231.htm#f-3161"
+    ]
+  },
+  "groups": {
+    "obesity": {
+      "label": [
+        "Obesity and weight management",
+        "비만·체중 관리"
+      ],
+      "terms": [
+        "obesity",
+        "chronic weight management"
+      ],
+      "products": [
+        [
+          "LLY",
+          "Zepbound",
+          "Adults with obesity or overweight with a weight-related comorbidity",
+          "비만 또는 체중 관련 동반질환이 있는 과체중 성인"
+        ],
+        [
+          "NVO",
+          "Wegovy",
+          "Obesity treatment",
+          "비만 치료"
+        ]
+      ]
+    },
+    "diabetes": {
+      "label": [
+        "Type 2 diabetes",
+        "제2형 당뇨병"
+      ],
+      "terms": [
+        "type 2 diabetes"
+      ],
+      "products": [
+        [
+          "LLY",
+          "Mounjaro",
+          "Glycemic control in adults with type 2 diabetes",
+          "제2형 당뇨병 성인의 혈당 조절"
+        ],
+        [
+          "MRK",
+          "Januvia",
+          "Type 2 diabetes",
+          "제2형 당뇨병"
+        ],
+        [
+          "NVO",
+          "Ozempic",
+          "Type 2 diabetes",
+          "제2형 당뇨병"
+        ]
+      ]
+    },
+    "lung": {
+      "label": [
+        "Non-small cell lung cancer",
+        "비소세포폐암"
+      ],
+      "terms": [
+        "non-small cell lung cancer"
+      ],
+      "products": [
+        [
+          "MRK",
+          "Keytruda",
+          "Certain patients with non-small cell lung cancer",
+          "비소세포폐암 환자 중 허가 기준에 해당하는 환자"
+        ],
+        [
+          "LLY",
+          "Retevmo",
+          "Adults with metastatic RET fusion-positive non-small cell lung cancer",
+          "RET 융합 양성 전이성 비소세포폐암 성인"
+        ]
+      ]
+    },
+    "breast": {
+      "label": [
+        "HR-positive/HER2-negative metastatic breast cancer",
+        "HR 양성·HER2 음성 전이성 유방암"
+      ],
+      "terms": [
+        "her2-negative metastatic breast cancer",
+        "her2-negative, esr1-mutated metastatic breast cancer"
+      ],
+      "products": [
+        [
+          "LLY",
+          "Verzenio",
+          "HR-positive/HER2-negative metastatic breast cancer",
+          "HR 양성·HER2 음성 전이성 유방암"
+        ],
+        [
+          "PFE",
+          "Ibrance",
+          "HR-positive/HER2-negative metastatic breast cancer",
+          "HR 양성·HER2 음성 전이성 유방암"
+        ]
+      ]
+    },
+    "crohn": {
+      "label": [
+        "Crohn’s disease",
+        "크론병"
+      ],
+      "terms": [
+        "crohn’s disease"
+      ],
+      "products": [
+        [
+          "LLY",
+          "Omvoh",
+          "Adults with moderately to severely active Crohn’s disease",
+          "중등도~중증 활동성 크론병 성인"
+        ],
+        [
+          "ABBV",
+          "Skyrizi",
+          "Moderate to severe Crohn’s disease",
+          "중등도~중증 크론병"
+        ]
+      ]
+    },
+    "colitis": {
+      "label": [
+        "Ulcerative colitis",
+        "궤양성 대장염"
+      ],
+      "terms": [
+        "ulcerative colitis"
+      ],
+      "products": [
+        [
+          "LLY",
+          "Omvoh",
+          "Adults with moderately to severely active ulcerative colitis",
+          "중등도~중증 활동성 궤양성 대장염 성인"
+        ],
+        [
+          "ABBV",
+          "Skyrizi",
+          "Moderate to severe ulcerative colitis",
+          "중등도~중증 궤양성 대장염"
+        ]
+      ]
+    }
+  }
+}

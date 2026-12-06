@@ -1,0 +1,43 @@
+{
+  "MRK": {
+    "as_of": "2026-02-20",
+    "source_section": "Form 10-K · Item 1, Research and Development (pp. 22–23)",
+    "source_url": "https://www.sec.gov/Archives/edgar/data/310158/000031015826000063/mrk-20251231.htm#i8a76267127a74bd7861180372b8f2b53_34",
+    "programs": [
+      {"candidate": "MK-2214", "area": "neuroscience", "indication_en": "Alzheimer’s disease", "indication_ko": "알츠하이머병", "stage": "phase_2"},
+      {"candidate": "Tulisokibart (MK-7240)", "area": "immunology", "indication_en": "Rheumatoid arthritis", "indication_ko": "류마티스 관절염", "stage": "phase_2"},
+      {"candidate": "Tulisokibart (MK-7240)", "area": "immunology", "indication_en": "Ulcerative colitis", "indication_ko": "궤양성 대장염", "stage": "phase_3"},
+      {"candidate": "Tulisokibart (MK-7240)", "area": "immunology", "indication_en": "Crohn’s disease", "indication_ko": "크론병", "stage": "phase_3"},
+      {"candidate": "Enlicitide decanoate (MK-0616)", "area": "cardiometabolic", "indication_en": "Hypercholesterolemia", "indication_ko": "고콜레스테롤혈증", "stage": "phase_3"},
+      {"candidate": "Intismeran autogene (V940)", "area": "oncology", "indication_en": "Melanoma", "indication_ko": "흑색종", "stage": "phase_3"},
+      {"candidate": "Intismeran autogene (V940)", "area": "oncology", "indication_en": "Non-small cell lung cancer", "indication_ko": "비소세포폐암", "stage": "phase_3"}
+    ]
+  },
+  "LLY": {
+    "as_of": "2026-02-12",
+    "source_section": "Form 10-K · Item 7, Clinical Development Pipeline (pp. 44–45)",
+    "source_url": "https://www.sec.gov/Archives/edgar/data/59478/000005947826000013/lly-20251231.htm#ie29e2ff1768b405fafd5fdbb3e5057f6_49",
+    "programs": [
+      {"candidate": "Eloralintide", "area": "cardiometabolic", "indication_en": "Obesity", "indication_ko": "비만", "stage": "phase_3"},
+      {"candidate": "Retatrutide", "area": "cardiometabolic", "indication_en": "Type 2 diabetes", "indication_ko": "제2형 당뇨병", "stage": "phase_3"},
+      {"candidate": "Retatrutide", "area": "cardiometabolic", "indication_en": "Obesity, osteoarthritis, obstructive sleep apnea (grouped in filing)", "indication_ko": "비만·골관절염·폐쇄성 수면무호흡증 (공시 묶음)", "stage": "phase_3"},
+      {"candidate": "Lepodisiran", "area": "cardiometabolic", "indication_en": "Atherosclerotic cardiovascular disease", "indication_ko": "죽상경화성 심혈관질환", "stage": "phase_3"},
+      {"candidate": "Remternetug", "area": "neuroscience", "indication_en": "Preclinical or mild cognitive impairment Alzheimer’s disease", "indication_ko": "무증상 또는 경도인지장애 단계 알츠하이머병", "stage": "phase_3"},
+      {"candidate": "Lebrikizumab", "area": "immunology", "indication_en": "Allergic rhinitis (perennial allergens)", "indication_ko": "알레르기 비염 (연중 알레르겐)", "stage": "phase_3"},
+      {"candidate": "Olomorasib", "area": "oncology", "indication_en": "First-line KRAS G12C-positive non-small cell lung cancer", "indication_ko": "KRAS G12C 양성 비소세포폐암 1차 치료", "stage": "phase_3"}
+    ]
+  },
+  "PFE": {
+    "as_of": "2026-02-26",
+    "source_section": "Form 10-K · MD&A, Product Developments (pp. 42–43)",
+    "source_url": "https://www.sec.gov/Archives/edgar/data/78003/000007800326000026/pfe-20251231.htm#i8b50a6660a8d4e9ca2cc36f05ea41a36_139",
+    "programs": [
+      {"candidate": "VLA15 (PF-07307405)", "area": "infectious", "indication_en": "Prevention of Lyme disease", "indication_ko": "라임병 예방", "stage": "late_stage"},
+      {"candidate": "Dazukibart (PF-06823859)", "area": "immunology", "indication_en": "Dermatomyositis and polymyositis (grouped in filing)", "indication_ko": "피부근염·다발근염 (공시 묶음)", "stage": "late_stage"},
+      {"candidate": "Sigvotatug vedotin (PF-08046047)", "area": "oncology", "indication_en": "Second-line or later metastatic non-small cell lung cancer", "indication_ko": "전이성 비소세포폐암 2차 이상 치료", "stage": "late_stage"},
+      {"candidate": "Atirmociclib (PF-07220060)", "area": "oncology", "indication_en": "First-line HR-positive/HER2-negative metastatic breast cancer", "indication_ko": "HR 양성·HER2 음성 전이성 유방암 1차 치료", "stage": "late_stage"},
+      {"candidate": "MET-097i (PF-08653944)", "area": "cardiometabolic", "indication_en": "Chronic weight management", "indication_ko": "만성 체중 관리", "stage": "late_stage"},
+      {"candidate": "Vepdegestrant (PF-07850327)", "area": "oncology", "indication_en": "Second-line ER-positive/HER2-negative, ESR1-mutated metastatic breast cancer (US)", "indication_ko": "ER 양성·HER2 음성·ESR1 변이 전이성 유방암 2차 치료 (미국)", "stage": "filed"}
+    ]
+  }
+}

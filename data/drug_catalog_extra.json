@@ -1,0 +1,339 @@
+[
+  {
+    "brand": "Skyrizi",
+    "ingredients": [
+      "risankizumab"
+    ],
+    "aliases": [
+      "스카이리치",
+      "스카이리지",
+      "리산키주맙"
+    ],
+    "source_url": "https://www.sec.gov/Archives/edgar/data/1551152/000155115226000008/abbv-20251231.htm#ie62262c59e244c2d87de29d0bdf7867c_13",
+    "ticker": "ABBV"
+  },
+  {
+    "brand": "Rinvoq",
+    "ingredients": [
+      "upadacitinib"
+    ],
+    "aliases": [
+      "린버크",
+      "우파다시티닙",
+      "유파다시티닙"
+    ],
+    "source_url": "https://www.sec.gov/Archives/edgar/data/1551152/000155115226000008/abbv-20251231.htm#ie62262c59e244c2d87de29d0bdf7867c_13",
+    "ticker": "ABBV"
+  },
+  {
+    "brand": "Humira",
+    "ingredients": [
+      "adalimumab"
+    ],
+    "aliases": [
+      "휴미라",
+      "아달리무맙"
+    ],
+    "source_url": "https://www.sec.gov/Archives/edgar/data/1551152/000155115226000008/abbv-20251231.htm#ie62262c59e244c2d87de29d0bdf7867c_13",
+    "ticker": "ABBV"
+  },
+  {
+    "brand": "Mavyret",
+    "ingredients": [
+      "glecaprevir",
+      "pibrentasvir"
+    ],
+    "aliases": [
+      "Maviret",
+      "마비렛",
+      "글레카프레비르",
+      "피브렌타스비르"
+    ],
+    "source_url": "https://www.sec.gov/Archives/edgar/data/1551152/000155115226000008/abbv-20251231.htm#ie62262c59e244c2d87de29d0bdf7867c_13",
+    "ticker": "ABBV"
+  },
+  {
+    "brand": "Biktarvy",
+    "ingredients": [
+      "bictegravir sodium",
+      "emtricitabine",
+      "tenofovir alafenamide fumarate"
+    ],
+    "aliases": [
+      "빅타비",
+      "빅테그라비르",
+      "엠트리시타빈",
+      "테노포비르 알라페나미드",
+      "bictegravir",
+      "tenofovir alafenamide"
+    ],
+    "source_url": "https://www.sec.gov/Archives/edgar/data/882095/000088209526000006/gild-20251231.htm#ie82ac14a3d894566a7ab3f7cdeaafcb4_16",
+    "ticker": "GILD"
+  },
+  {
+    "brand": "Descovy",
+    "ingredients": [
+      "emtricitabine",
+      "tenofovir alafenamide fumarate"
+    ],
+    "aliases": [
+      "데스코비",
+      "엠트리시타빈",
+      "테노포비르 알라페나미드",
+      "tenofovir alafenamide"
+    ],
+    "source_url": "https://www.sec.gov/Archives/edgar/data/882095/000088209526000006/gild-20251231.htm#ie82ac14a3d894566a7ab3f7cdeaafcb4_16",
+    "ticker": "GILD"
+  },
+  {
+    "brand": "Epclusa",
+    "ingredients": [
+      "sofosbuvir",
+      "velpatasvir"
+    ],
+    "aliases": [
+      "엡클루사",
+      "소포스부비르",
+      "벨파타스비르"
+    ],
+    "source_url": "https://www.sec.gov/Archives/edgar/data/882095/000088209526000006/gild-20251231.htm#ie82ac14a3d894566a7ab3f7cdeaafcb4_16",
+    "ticker": "GILD"
+  },
+  {
+    "brand": "Trodelvy",
+    "ingredients": [
+      "sacituzumab govitecan-hziy"
+    ],
+    "aliases": [
+      "sacituzumab govitecan",
+      "트로델비",
+      "사시투주맙 고비테칸"
+    ],
+    "source_url": "https://www.sec.gov/Archives/edgar/data/882095/000088209526000006/gild-20251231.htm#ie82ac14a3d894566a7ab3f7cdeaafcb4_16",
+    "ticker": "GILD"
+  },
+  {
+    "brand": "Opdivo",
+    "ingredients": [
+      "nivolumab"
+    ],
+    "aliases": [
+      "옵디보",
+      "니볼루맙"
+    ],
+    "source_url": "https://www.sec.gov/Archives/edgar/data/14272/000001427226000004/bmy-20251231.htm#i08b71d6222a94e749461e6dfe41d7007_16",
+    "ticker": "BMY"
+  },
+  {
+    "brand": "Yervoy",
+    "ingredients": [
+      "ipilimumab"
+    ],
+    "aliases": [
+      "여보이",
+      "이필리무맙"
+    ],
+    "source_url": "https://www.sec.gov/Archives/edgar/data/14272/000001427226000004/bmy-20251231.htm#i08b71d6222a94e749461e6dfe41d7007_16",
+    "ticker": "BMY"
+  },
+  {
+    "brand": "Reblozyl",
+    "ingredients": [
+      "luspatercept-aamt"
+    ],
+    "aliases": [
+      "luspatercept",
+      "레블로질",
+      "루스파터셉트"
+    ],
+    "source_url": "https://www.sec.gov/Archives/edgar/data/14272/000001427226000004/bmy-20251231.htm#i08b71d6222a94e749461e6dfe41d7007_16",
+    "ticker": "BMY"
+  },
+  {
+    "brand": "Camzyos",
+    "ingredients": [
+      "mavacamten"
+    ],
+    "aliases": [
+      "캄지오스",
+      "마바캄텐"
+    ],
+    "source_url": "https://www.sec.gov/Archives/edgar/data/14272/000001427226000004/bmy-20251231.htm#i08b71d6222a94e749461e6dfe41d7007_16",
+    "ticker": "BMY"
+  },
+  {
+    "brand": "Enbrel",
+    "ingredients": [
+      "etanercept"
+    ],
+    "aliases": [
+      "엔브렐",
+      "에타너셉트"
+    ],
+    "source_url": "https://www.sec.gov/Archives/edgar/data/318154/000031815426000010/amgn-20251231.htm#i67b82d5f375d45cfa2a43922ddba0f97_22",
+    "ticker": "AMGN"
+  },
+  {
+    "brand": "Repatha",
+    "ingredients": [
+      "evolocumab"
+    ],
+    "aliases": [
+      "레파타",
+      "에볼로쿠맙"
+    ],
+    "source_url": "https://www.sec.gov/Archives/edgar/data/318154/000031815426000010/amgn-20251231.htm#i67b82d5f375d45cfa2a43922ddba0f97_22",
+    "ticker": "AMGN"
+  },
+  {
+    "brand": "Prolia",
+    "ingredients": [
+      "denosumab"
+    ],
+    "aliases": [
+      "프롤리아",
+      "데노수맙"
+    ],
+    "source_url": "https://www.sec.gov/Archives/edgar/data/318154/000031815426000010/amgn-20251231.htm#i67b82d5f375d45cfa2a43922ddba0f97_22",
+    "ticker": "AMGN"
+  },
+  {
+    "brand": "Xgeva",
+    "ingredients": [
+      "denosumab"
+    ],
+    "aliases": [
+      "엑스지바",
+      "데노수맙"
+    ],
+    "source_url": "https://www.sec.gov/Archives/edgar/data/318154/000031815426000010/amgn-20251231.htm#i67b82d5f375d45cfa2a43922ddba0f97_22",
+    "ticker": "AMGN"
+  },
+  {
+    "brand": "Ozempic",
+    "ingredients": [
+      "semaglutide"
+    ],
+    "aliases": [
+      "오젬픽",
+      "세마글루타이드",
+      "세마글루티드"
+    ],
+    "source_url": "https://www.sec.gov/Archives/edgar/data/353278/000035327826000012/nvo-20251231.htm#i0f3f951e138441a9b7f6bc63938bdb48_25",
+    "ticker": "NVO"
+  },
+  {
+    "brand": "Wegovy",
+    "ingredients": [
+      "semaglutide"
+    ],
+    "aliases": [
+      "위고비",
+      "세마글루타이드",
+      "세마글루티드"
+    ],
+    "source_url": "https://www.sec.gov/Archives/edgar/data/353278/000035327826000012/nvo-20251231.htm#i0f3f951e138441a9b7f6bc63938bdb48_25",
+    "ticker": "NVO"
+  },
+  {
+    "brand": "Rybelsus",
+    "ingredients": [
+      "semaglutide"
+    ],
+    "aliases": [
+      "리벨서스",
+      "세마글루타이드",
+      "세마글루티드"
+    ],
+    "source_url": "https://www.sec.gov/Archives/edgar/data/353278/000035327826000012/nvo-20251231.htm#i0f3f951e138441a9b7f6bc63938bdb48_25",
+    "ticker": "NVO"
+  },
+  {
+    "brand": "Tylenol",
+    "ingredients": [
+      "acetaminophen"
+    ],
+    "aliases": [
+      "타이레놀",
+      "아세트아미노펜",
+      "paracetamol",
+      "파라세타몰"
+    ],
+    "source_url": "https://www.sec.gov/Archives/edgar/data/1944048/000194404826000030/kvue-20251228.htm#i3b6c65a2d10a4551a171c7012187677a_112",
+    "ticker": "KVUE"
+  },
+  {
+    "brand": "Micardis",
+    "ingredients": [
+      "telmisartan"
+    ],
+    "aliases": [
+      "미카르디스",
+      "텔미사르탄"
+    ],
+    "source_url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=cfb9309f-e0df-4a55-9542-0e869fce05fb",
+    "case": "telmisartan"
+  },
+  {
+    "brand": "Twynsta",
+    "ingredients": [
+      "telmisartan",
+      "amlodipine"
+    ],
+    "aliases": [
+      "트윈스타",
+      "텔미사르탄",
+      "암로디핀"
+    ],
+    "source_url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2011/022401s010lbl.pdf",
+    "case": "telmisartan"
+  },
+  {
+    "brand": "Telminuvo",
+    "ingredients": [
+      "telmisartan",
+      "S-amlodipine"
+    ],
+    "aliases": [
+      "텔미누보",
+      "텔미사르탄",
+      "에스암로디핀"
+    ],
+    "source_url": "https://www.ckdpharm.com/product/productView.do?prodCode=CKD0000935",
+    "case": "telmisartan"
+  },
+  {
+    "brand": "Telminuvo Plus",
+    "ingredients": [
+      "telmisartan",
+      "S-amlodipine",
+      "chlorthalidone"
+    ],
+    "aliases": [
+      "텔미누보플러스",
+      "텔미누보 플러스",
+      "텔미사르탄",
+      "에스암로디핀",
+      "클로르탈리돈"
+    ],
+    "source_url": "https://www.ckdpharm.com/product/productView.do?prodCode=CKD0000941",
+    "case": "telmisartan"
+  },
+  {
+    "brand": "Widaplik",
+    "ingredients": [
+      "telmisartan",
+      "amlodipine",
+      "indapamide"
+    ],
+    "aliases": [
+      "위다플릭",
+      "GMRx2",
+      "텔미사르탄",
+      "암로디핀",
+      "인다파미드"
+    ],
+    "source_url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2025/219423s000lbl.pdf",
+    "case": "telmisartan"
+  }
+]

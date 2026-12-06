@@ -1,0 +1,202 @@
+{
+  "companies": {
+    "MRK": {
+      "source_url": "https://www.sec.gov/Archives/edgar/data/310158/000031015826000063/mrk-20251231.htm#i8a76267127a74bd7861180372b8f2b53_202",
+      "scope_en": "2025 Form 10-K, Note 18. Consolidated sales by geographic area where derived. Sales include Animal Health and other corporate sales.",
+      "scope_ko": "2025 Form 10-K 주석 18. 매출이 발생한 지역별 연결 매출이며 동물의약품과 기타 회사 매출을 포함합니다.",
+      "currency": "USD",
+      "international_total": {
+        "amounts": {
+          "2023": 31635,
+          "2024": 31891,
+          "2025": 28501
+        },
+        "source_url": "https://www.sec.gov/Archives/edgar/data/310158/000031015826000063/mrk-20251231.htm#i8a76267127a74bd7861180372b8f2b53_91"
+      },
+      "markets": [
+        {
+          "name_en": "United States",
+          "name_ko": "미국",
+          "kind": "country",
+          "amounts": {
+            "2023": 28480,
+            "2024": 32277,
+            "2025": 36510
+          }
+        },
+        {
+          "name_en": "Japan",
+          "name_ko": "일본",
+          "kind": "country",
+          "amounts": {
+            "2023": 3164,
+            "2024": 3280,
+            "2025": 2711
+          }
+        },
+        {
+          "name_en": "China",
+          "name_ko": "중국",
+          "kind": "country",
+          "amounts": {
+            "2023": 6802,
+            "2024": 5494,
+            "2025": 1939
+          }
+        },
+        {
+          "name_en": "Europe, Middle East and Africa",
+          "name_ko": "유럽·중동·아프리카",
+          "kind": "region",
+          "amounts": {
+            "2023": 13254,
+            "2024": 14041,
+            "2025": 14580
+          }
+        },
+        {
+          "name_en": "Latin America",
+          "name_ko": "중남미",
+          "kind": "region",
+          "amounts": {
+            "2023": 3086,
+            "2024": 3459,
+            "2025": 3410
+          }
+        },
+        {
+          "name_en": "Asia Pacific (excluding Japan and China)",
+          "name_ko": "아시아태평양 (일본·중국 제외)",
+          "kind": "region",
+          "amounts": {
+            "2023": 3225,
+            "2024": 3058,
+            "2025": 2983
+          }
+        },
+        {
+          "name_en": "Other",
+          "name_ko": "기타",
+          "kind": "region",
+          "amounts": {
+            "2023": 2104,
+            "2024": 2559,
+            "2025": 2878
+          }
+        }
+      ]
+    },
+    "LLY": {
+      "source_url": "https://www.sec.gov/Archives/edgar/data/59478/000005947826000013/lly-20251231.htm#ie29e2ff1768b405fafd5fdbb3e5057f6_100",
+      "scope_en": "2025 Form 10-K, Note 2. Consolidated revenue attributed to the country of the customer or other party.",
+      "scope_ko": "2025 Form 10-K 주석 2. 고객 또는 거래 상대방의 소재지를 기준으로 분류한 연결 매출입니다.",
+      "currency": "USD",
+      "international_total": {
+        "amounts": {
+          "2023": 12333,
+          "2024": 14668,
+          "2025": 21698
+        },
+        "source_url": "https://www.sec.gov/Archives/edgar/data/59478/000005947826000013/lly-20251231.htm#ie29e2ff1768b405fafd5fdbb3e5057f6_100"
+      },
+      "markets": [
+        {
+          "name_en": "United States",
+          "name_ko": "미국",
+          "kind": "country",
+          "amounts": {
+            "2023": 21791,
+            "2024": 30375,
+            "2025": 43481
+          }
+        },
+        {
+          "name_en": "Japan",
+          "name_ko": "일본",
+          "kind": "country",
+          "amounts": {
+            "2023": 1673,
+            "2024": 1815,
+            "2025": 2132
+          }
+        },
+        {
+          "name_en": "China",
+          "name_ko": "중국",
+          "kind": "country",
+          "amounts": {
+            "2023": 1540,
+            "2024": 1660,
+            "2025": 1951
+          }
+        },
+        {
+          "name_en": "Europe",
+          "name_ko": "유럽",
+          "kind": "region",
+          "amounts": {
+            "2023": 6175,
+            "2024": 6921,
+            "2025": 11558
+          }
+        },
+        {
+          "name_en": "Rest of world",
+          "name_ko": "기타 국가",
+          "kind": "region",
+          "amounts": {
+            "2023": 2946,
+            "2024": 4271,
+            "2025": 6057
+          }
+        }
+      ]
+    },
+    "PFE": {
+      "source_url": "https://www.sec.gov/Archives/edgar/data/78003/000007800326000026/pfe-20251231.htm#i8b50a6660a8d4e9ca2cc36f05ea41a36_292",
+      "scope_en": "2025 Form 10-K, Note 17B. Consolidated revenue is primarily attributed by customer location. Amounts for non-U.S. countries are disclosed by group, with limited rounded country shares in the footnote.",
+      "scope_ko": "2025 Form 10-K 주석 17B. 연결 매출은 주로 고객 소재지에 따라 분류합니다. 미국 외 국가의 금액은 권역 합계로 공시되며 일부 국가의 반올림한 비중만 주석에 표시합니다.",
+      "currency": "USD",
+      "international_total": {
+        "amounts": {
+          "2023": 31408,
+          "2024": 24936,
+          "2025": 25501
+        },
+        "source_url": "https://www.sec.gov/Archives/edgar/data/78003/000007800326000026/pfe-20251231.htm#i8b50a6660a8d4e9ca2cc36f05ea41a36_118"
+      },
+      "markets": [
+        {
+          "name_en": "United States",
+          "name_ko": "미국",
+          "kind": "country",
+          "amounts": {
+            "2023": 28145,
+            "2024": 38691,
+            "2025": 37078
+          }
+        },
+        {
+          "name_en": "Developed Markets (ex-U.S.)",
+          "name_ko": "선진시장 (미국 제외)",
+          "kind": "region",
+          "amounts": {
+            "2023": 20910,
+            "2024": 16057,
+            "2025": 16188
+          }
+        },
+        {
+          "name_en": "Emerging Markets",
+          "name_ko": "신흥시장",
+          "kind": "region",
+          "amounts": {
+            "2023": 10498,
+            "2024": 8879,
+            "2025": 9313
+          }
+        }
+      ]
+    }
+  }
+}

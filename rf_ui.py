@@ -17,17 +17,10 @@ def render(app, show_language=True):
     if show_language:
         st.sidebar.radio('Language / 언어',['en','ko'],format_func=lambda x:'English' if x=='en' else '한국어',key='rf_lang',horizontal=True)
     st.markdown('''<style>
-    .stApp{background:#F4F6F8;color:#183044} .block-container{max-width:1400px;padding-top:2rem}
-    [data-testid="stSidebar"]{background:#fff;border-right:1px solid #e0e6eb}
-    [data-testid="stMetric"]{background:white;border:1px solid #e0e6eb;border-radius:14px;padding:18px}
-    [data-testid="stMetricValue"]{font-size:1.65rem;color:#137C83}
-    button[data-baseweb="tab"]{font-size:1rem;padding:12px 18px}
-    .rf-hero{padding:24px 28px;background:#183044;color:white;border-radius:18px;margin-bottom:20px}
     .rf-hero h1{font-size:2rem;margin:5px 0;color:white}.rf-hero p{color:#cddce4;margin:0}
-    .rf-tag{font-size:12px;letter-spacing:2px;color:#87d1ce}
     @media(max-width:700px){.rf-hero{padding:18px}.rf-hero h1{font-size:1.5rem}}
     </style>''',unsafe_allow_html=True)
-    st.markdown(f'<div class="rf-hero"><div class="rf-tag">TOXIGUARD · RF 1.2.0</div><h1>{bi("Revenue scenarios. Visible assumptions.","매출 시나리오, 가정을 투명하게.")}</h1><p>{bi("Compare commercial pathways and identify the evidence needed for your next decision.","사업 시나리오를 비교하고 다음 의사결정에 필요한 근거를 확인합니다.")}</p></div>',unsafe_allow_html=True)
+    st.markdown(f'<div class="rf-hero"><h1>{bi("Product revenue scenarios","제품 매출 시나리오")}</h1><p>{bi("Compare commercial pathways and identify the evidence needed for your next decision.","사업 시나리오를 비교하고 다음 의사결정에 필요한 근거를 확인합니다.")}</p></div>',unsafe_allow_html=True)
     x,p,matched=app.sidebar_inputs()
     if x.revenue_scope=='Company total':
         st.error(bi('Company revenue cannot define a product market. Provide a matching product or indication revenue anchor.','회사 전체 매출로 제품 시장을 계산할 수 없습니다. 제품·적응증 범위에 맞는 매출 근거를 입력하세요.'))
