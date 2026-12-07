@@ -1,5 +1,6 @@
 """Compare selected, reported product lines in a common currency."""
 import json
+from math import fsum
 from pathlib import Path
 from textwrap import wrap
 
@@ -157,6 +158,53 @@ def _ranking_chart(plot, metric, metric_label):
     return fig
 
 
+def _revenue_mix_chart(frame):
+    """Map each company to its consolidated total and the displayed product lines."""
+    nodes = []
+    unavailable = []
+    other = bi('Other consolidated revenue', '나머지 연결 매출')
+    consolidated = bi('Consolidated revenue', '연결 매출')
+    unit = bi('USD bn', '십억 달러')
+    for ticker, rows in frame.groupby('ticker', sort=True):
+        total = rows['company_revenue'].iloc[0]
+        shown = fsum(rows['revenue'])
+        if pd.isna(total) or total <= 0 or shown <= 0 or shown > total or rows['revenue'].lt(0).any():
+            unavailable.append(ticker)
+            continue
+
+        color = company_color(ticker)
+        nodes.append(dict(
+            id=ticker, parent='', label=ticker, value=total, text=f'{total:,.3f} {unit}', hover=consolidated, color=color,
+        ))
+        for row in rows[rows['revenue'] > 0].itertuples():
+            share = f'{row.revenue / total:.1%}'
+            nodes.append(dict(
+                id=f'{ticker}:{row.product}', parent=ticker, label=row.product, value=row.revenue,
+                text=share, hover=f'{ticker} · {share}', color=color,
+            ))
+        remainder = total - shown
+        if remainder > 0:
+            share = f'{remainder / total:.1%}'
+            nodes.append(dict(
+                id=f'{ticker}:remainder', parent=ticker, label=other, value=remainder,
+                text=share, hover=f'{ticker} · {share}', color='#506671',
+            ))
+    if not nodes:
+        return None, unavailable
+
+    chart = pd.DataFrame(nodes)
+    fig = go.Figure(go.Treemap(
+        ids=chart['id'], parents=chart['parent'], labels=chart['label'], values=chart['value'],
+        branchvalues='total', text=chart['text'], textinfo='label+text',
+        textfont=dict(size=14, color='white'), marker=dict(colors=chart['color'], line=dict(color='white', width=2)),
+        customdata=chart['hover'],
+        hovertemplate=f'<b>%{{label}}</b><br>%{{value:,.3f}} {unit}<br>%{{customdata}}<extra></extra>',
+    ))
+    apply_chart_style(fig, height=390)
+    fig.update_layout(margin=dict(l=6, r=6, t=12, b=6), uniformtext=dict(minsize=10, mode='hide'))
+    return fig, unavailable
+
+
 def render(tickers, year, company_totals, *, product_keys=None, key_prefix='product'):
     st.subheader(bi('Major product revenue and growth', '주요 품목 매출과 성장성'))
     markets = {
@@ -206,18 +254,34 @@ def render(tickers, year, company_totals, *, product_keys=None, key_prefix='prod
         'growth': bi('Year-over-year growth', '전년 대비 성장률'),
         'cagr': bi('Compound annual growth', '연복합 성장률'),
         'growth_contribution': bi('Contribution to company growth', '회사 성장 기여도'),
+        'mix': bi('Revenue mix', '매출 구성'),
     }
     metric = st.radio(bi('Chart metric', '그래프 지표'), list(metrics), horizontal=True,
                       format_func=metrics.__getitem__, key=f'{key_prefix}_chart_metric')
-    plot = frame.dropna(subset=[metric]).sort_values([metric, 'ticker', 'product'], ascending=[False, True, True])
-    if plot.empty:
-        st.info(bi('The selected metric has no comparable revenue history.', '선택한 지표를 계산할 수 있는 비교 매출 자료가 없습니다.'))
+    if metric == 'mix':
+        fig, unavailable = _revenue_mix_chart(frame)
+        if unavailable:
+            tickers_without_mix = ', '.join(unavailable)
+            st.info(bi(
+                f'No revenue mix · {tickers_without_mix}. Mix requires non-negative displayed sales and a sum within the corresponding consolidated total.',
+                f'매출 구성 자료 없음 · {tickers_without_mix}. 표시 품목이 모두 0 이상이고 그 합계가 같은 기간·지역의 연결 매출 이하여야 합니다.',
+            ))
+        if fig is not None:
+            st.caption(bi(
+                f'FY{year} · {markets[market]} · Tile area shows revenue. Percentages are shares of each company’s consolidated revenue. Gray represents the balance after the displayed lines.',
+                f'{year} 회계연도 · {markets[market]} · 타일 면적은 매출액, 백분율은 각 회사의 연결 매출 비중입니다. 회색은 표시 품목을 뺀 나머지입니다.',
+            ))
+            st.plotly_chart(fig, width='stretch', config=CHART_CONFIG)
     else:
-        st.caption(bi(
-            f'FY{year} · {markets[market]} · {len(plot)} of {len(frame)} product lines with comparable data',
-            f'{year} 회계연도 · {markets[market]} · 비교 가능 품목 {len(plot)}/{len(frame)}개',
-        ))
-        st.plotly_chart(_ranking_chart(plot, metric, metrics[metric]), width='stretch', config=CHART_CONFIG)
+        plot = frame.dropna(subset=[metric]).sort_values([metric, 'ticker', 'product'], ascending=[False, True, True])
+        if plot.empty:
+            st.info(bi('The selected metric has no comparable revenue history.', '선택한 지표를 계산할 수 있는 비교 매출 자료가 없습니다.'))
+        else:
+            st.caption(bi(
+                f'FY{year} · {markets[market]} · {len(plot)} of {len(frame)} product lines with comparable data',
+                f'{year} 회계연도 · {markets[market]} · 비교 가능 품목 {len(plot)}/{len(frame)}개',
+            ))
+            st.plotly_chart(_ranking_chart(plot, metric, metrics[metric]), width='stretch', config=CHART_CONFIG)
 
     frame['scope'] = frame[bi('scope_en', 'scope_ko')]
     labels = {

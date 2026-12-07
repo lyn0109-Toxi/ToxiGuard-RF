@@ -51,8 +51,24 @@ def _history_chart(frame, selected_year):
             hovertemplate=f'<b>{ticker}</b> · %{{x}}<br>%{{y:,.3f}} {unit}%{{customdata}}<extra></extra>',
         )
     apply_chart_style(fig, height=330)
+    selected = frame[frame['fiscal_year'] == selected_year].sort_values('revenue_usd_bn')
+    if not selected.empty:
+        fig.add_vrect(
+            x0=selected_year - 0.10, x1=selected_year + 0.12,
+            fillcolor='#DDEDF3', opacity=0.75, layer='below', line_width=0,
+        )
+        center = (len(selected) - 1) / 2
+        for index, row in enumerate(selected.itertuples()):
+            fig.add_annotation(
+                x=selected_year, y=row.revenue_usd_bn,
+                text=f'<b>{row.company}</b> · {row.revenue_usd_bn:,.3f}',
+                showarrow=False, xanchor='right', xshift=-10, yshift=16 * (index - center),
+                bgcolor='rgba(255,255,255,0.88)', borderpad=2,
+                font=dict(size=11, color=company_color(row.company)),
+            )
     fig.update_xaxes(
         title_text=bi('Fiscal year', '회계연도'), tickmode='array', tickvals=years, tickformat='d',
+        ticktext=[f'<b>{year}</b>' if year == selected_year else str(year) for year in years],
         range=[years[0] - 0.15, years[-1] + 0.15], showgrid=False,
     )
     fig.update_yaxes(title_text=unit, tickformat=',~g', nticks=5, rangemode='tozero', zeroline=True)

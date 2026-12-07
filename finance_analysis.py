@@ -120,30 +120,55 @@ def _scenario_names():
     }
 
 
+def _tint(color, opacity):
+    red, green, blue = bytes.fromhex(color.lstrip('#'))
+    return f'rgba({red},{green},{blue},{opacity})'
+
+
 def _valuation_range(rows):
     scenarios = _scenario_names()
     tickers = [row['ticker'] for row in rows]
-    bounds = go.Scatter(
-        x=[value for row in rows for value in (row['downside'], row['upside'], None)],
-        y=[value for ticker in tickers for value in (ticker, ticker, None)],
-        mode='lines', line_color='#a0b3c0', line_width=4,
-        showlegend=False, hoverinfo='skip',
-    )
-    fig = go.Figure(bounds)
+    unit = bi('USD bn', '십억 달러')
+    fig = go.Figure()
+    for scenario in ('downside', 'upside'):
+        fig.add_scatter(
+            x=[value for row in rows for value in (row['base'], row[scenario], None)],
+            y=[value for ticker in tickers for value in (ticker, ticker, None)],
+            mode='lines', line_color=_tint(SCENARIO_COLORS[scenario], 0.27), line_width=10,
+            legendgroup=scenario, showlegend=False, hoverinfo='skip',
+        )
+
     for scenario, name in scenarios.items():
+        is_base = scenario == 'base'
+        details = []
+        for row in rows:
+            if is_base:
+                context = f"{bi('EV / sales', '기업가치 / 매출')} {row['multiple']:.2f}×"
+                if row['terminal_share'] is not None:
+                    context += f"<br>{bi('Terminal value share', '계속가치 비중')} {row['terminal_share']:.1f}%"
+            else:
+                change = row[scenario] - row['base']
+                context = f"{bi('Versus base', '기준 대비')} {change:+,.2f} {unit}"
+                if row['base'] > 0:
+                    context += f" ({change / row['base']:+.1%})"
+            details.append(context)
+
         fig.add_scatter(
             x=[row[scenario] for row in rows], y=tickers,
-            mode='markers', name=name,
+            mode='markers+text' if is_base else 'markers', name=name, legendgroup=scenario,
             marker=dict(
                 color=SCENARIO_COLORS[scenario], symbol=SCENARIO_MARKS[scenario][1],
-                size=12, line=dict(color='white', width=1),
+                size=15 if is_base else 12, line=dict(color='white', width=1.5),
             ),
-            hovertemplate='%{y} · %{fullData.name}<br>%{x:,.2f} '
-                          + bi('USD bn', '십억 달러') + '<extra></extra>',
+            text=[f"{row['base']:,.1f}" for row in rows] if is_base else None,
+            textposition='top center', textfont=dict(color=SCENARIO_COLORS['base'], size=13),
+            customdata=details,
+            hovertemplate='%{y} · %{fullData.name}<br>%{x:,.2f} ' + unit + '<br>%{customdata}<extra></extra>',
         )
-    apply_chart_style(fig, height=200 + 38 * len(tickers))
+    apply_chart_style(fig, height=220 + 38 * len(tickers))
+    fig.update_layout(legend_groupclick='togglegroup')
     fig.update_xaxes(title=bi('Enterprise value (USD bn)', '기업가치 (십억 달러)'), rangemode='tozero')
-    fig.update_yaxes(categoryorder='array', categoryarray=tickers[::-1])
+    fig.update_yaxes(categoryorder='array', categoryarray=tickers[::-1], showgrid=False)
     st.plotly_chart(fig, width='stretch', config=CHART_CONFIG)
 
 
@@ -173,27 +198,34 @@ def _valuation_table(rows):
 
 def _trajectory(frame, metric, metric_label, scenarios):
     fig = go.Figure()
+    unit = bi('USD bn', '십억 달러')
+    metric_context = bi('Sales growth', '매출 성장률') if metric == 'revenue' else bi('FCFF margin', 'FCFF 마진')
+    context_key = 'revenue_growth' if metric == 'revenue' else 'fcff_margin_pct'
     for ticker, company in frame.groupby('ticker', sort=False):
         color = company_color(ticker)
-        for scenario in ('base', 'downside', 'upside'):
+        for scenario in ('downside', 'upside', 'base'):
             rows = company[company['scenario'] == scenario].sort_values('fiscal_year')
             dash, mark = SCENARIO_MARKS[scenario]
+            is_base = scenario == 'base'
             fig.add_scatter(
                 x=rows['fiscal_year'], y=rows[metric], mode='lines+markers', name=ticker,
-                legendgroup=ticker, showlegend=scenario == 'base',
-                line=dict(color=color, dash=dash, width=3 if scenario == 'base' else 2),
-                marker=dict(symbol=mark, size=8),
+                legendgroup=ticker, showlegend=is_base,
+                fill='tonexty' if scenario == 'upside' else None, fillcolor=_tint(color, 0.11),
+                line=dict(color=color, dash=dash, width=3.5 if is_base else 1.7),
+                marker=dict(symbol=mark, size=8 if is_base else 6, line=dict(color='white', width=0.8)),
+                customdata=rows[[context_key, 'discount_rate']],
                 hovertemplate=(f'{ticker} · {scenarios[scenario]}<br>'
-                               + '%{x:.0f} · %{y:,.2f} ' + bi('USD bn', '십억 달러') + '<extra></extra>'),
+                               + '%{x:.0f} · %{y:,.2f} ' + unit + '<br>'
+                               + metric_context + ' %{customdata[0]:.1f}% · WACC %{customdata[1]:.1f}%<extra></extra>'),
             )
-    apply_chart_style(fig, height=370)
+    apply_chart_style(fig, height=385)
     fig.update_layout(legend_groupclick='togglegroup')
     fig.update_xaxes(title=bi('Forecast fiscal year', '예측 회계연도'),
                      tickmode='array', tickvals=sorted(frame['fiscal_year'].unique()))
     fig.update_yaxes(title=metric_label, rangemode='tozero')
     st.caption(bi(
-        'Solid circles show the base case, dotted downward triangles show downside, and dashed upward triangles show upside. Select a company in the legend to toggle its three scenarios.',
-        '기준은 실선과 원, 하방은 점선과 아래쪽 삼각형, 상방은 파선과 위쪽 삼각형으로 표시합니다. 범례에서 회사를 선택하면 해당 회사의 세 시나리오를 켜거나 끌 수 있습니다.',
+        'Shading spans downside to upside. The solid line is base, and the dotted and dashed boundaries are downside and upside. Select a company in the legend to toggle all three scenarios.',
+        '음영은 하방에서 상방까지의 범위입니다. 실선은 기준, 점선과 파선은 각각 하방과 상방입니다. 범례에서 회사를 선택하면 세 시나리오를 함께 켜거나 끌 수 있습니다.',
     ))
     st.plotly_chart(fig, width='stretch', config=CHART_CONFIG)
 

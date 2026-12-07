@@ -1,0 +1,403 @@
+[
+  {
+    "id": "breast",
+    "title_en": "HR+/HER2− breast cancer",
+    "title_ko": "HR+/HER2− 유방암",
+    "area": "oncology",
+    "text": "Hormone receptor positive, HER2-negative breast cancer. CDK4/6 inhibitors are used in selected patients with metastatic breast cancer, including in combination with endocrine therapy.",
+    "products": [
+      {
+        "ticker": "LLY",
+        "product": "Verzenio",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/59478/000005947826000013/lly-20251231.htm#ie29e2ff1768b405fafd5fdbb3e5057f6_16",
+        "note_en": "Selected HR+/HER2− metastatic breast cancer and node-positive early breast cancer at high risk of recurrence.",
+        "note_ko": "일부 HR+/HER2− 전이성 유방암과 재발 위험이 높은 림프절 양성 초기 유방암에 사용합니다."
+      },
+      {
+        "ticker": "PFE",
+        "product": "Ibrance",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/78003/000007800326000026/pfe-20251231.htm#i8b50a6660a8d4e9ca2cc36f05ea41a36_295",
+        "note_en": "The filing identifies HR-positive/HER2-negative metastatic breast cancer.",
+        "note_ko": "공시는 HR+/HER2− 전이성 유방암을 주요 적응증으로 제시합니다."
+      }
+    ]
+  },
+  {
+    "id": "lung",
+    "title_en": "Non-small cell lung cancer",
+    "title_ko": "비소세포폐암",
+    "area": "oncology",
+    "text": "Non-small cell lung cancer. Immune checkpoint therapy has roles in selected resectable and advanced lung cancer settings.",
+    "products": [
+      {
+        "ticker": "MRK",
+        "product": "Keytruda",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/310158/000031015826000063/mrk-20251231.htm#i8a76267127a74bd7861180372b8f2b53_16",
+        "note_en": "Selected resectable and advanced non-small cell lung cancers. The sales line combines Keytruda and Keytruda Qlex.",
+        "note_ko": "일부 절제 가능 및 진행성 비소세포폐암에 사용합니다. 매출에는 Keytruda와 Keytruda Qlex가 함께 포함됩니다."
+      }
+    ]
+  },
+  {
+    "id": "diabetes",
+    "title_en": "Type 2 diabetes",
+    "title_ko": "제2형 당뇨병",
+    "area": "cardiometabolic",
+    "text": "Type 2 diabetes mellitus and glycemic control. These therapies have different indications, patient populations and cardiometabolic roles.",
+    "products": [
+      {
+        "ticker": "LLY",
+        "product": "Mounjaro",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/59478/000005947826000013/lly-20251231.htm#ie29e2ff1768b405fafd5fdbb3e5057f6_16",
+        "note_en": "For glycemic control in adults with type 2 diabetes under the cited label.",
+        "note_ko": "공시에 인용된 허가 범위는 성인 제2형 당뇨병 환자의 혈당 조절을 포함합니다."
+      },
+      {
+        "ticker": "LLY",
+        "product": "Trulicity",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/59478/000005947826000013/lly-20251231.htm#ie29e2ff1768b405fafd5fdbb3e5057f6_16",
+        "note_en": "The filing lists use for type 2 diabetes in adults and pediatric patients aged 10 years and older.",
+        "note_ko": "공시는 성인 및 만 10세 이상 소아의 제2형 당뇨병 치료를 설명합니다."
+      },
+      {
+        "ticker": "LLY",
+        "product": "Jardiance",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/59478/000005947826000013/lly-20251231.htm#ie29e2ff1768b405fafd5fdbb3e5057f6_16",
+        "note_en": "The filing identifies Jardiance treatment of type 2 diabetes. The sales line includes related products.",
+        "note_ko": "공시는 Jardiance의 제2형 당뇨병 치료를 설명합니다. 매출 항목에는 관련 제품도 포함됩니다."
+      },
+      {
+        "ticker": "MRK",
+        "product": "Januvia / Janumet",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/310158/000031015826000063/mrk-20251231.htm#i8a76267127a74bd7861180372b8f2b53_16",
+        "note_en": "The filing lists Januvia and Janumet for type 2 diabetes in a combined sales line.",
+        "note_ko": "공시는 Januvia와 Janumet의 제2형 당뇨병 치료를 설명합니다. 매출은 두 제품의 합계입니다."
+      }
+    ]
+  },
+  {
+    "id": "obesity",
+    "title_en": "Obesity and weight management",
+    "title_ko": "비만·체중 관리",
+    "area": "cardiometabolic",
+    "text": "Obesity and chronic weight management in eligible adults with obesity or overweight and weight-related comorbidity. Brand uses can vary by market.",
+    "products": [
+      {
+        "ticker": "LLY",
+        "product": "Mounjaro",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/59478/000005947826000013/lly-20251231.htm#ie29e2ff1768b405fafd5fdbb3e5057f6_16",
+        "note_en": "Lilly identifies relevant weight-management uses marketed under Mounjaro in various markets outside the U.S.",
+        "note_ko": "릴리는 일부 미국 외 시장에서 관련 체중 관리 적응증에 Mounjaro를 판매한다고 공시합니다."
+      },
+      {
+        "ticker": "LLY",
+        "product": "Zepbound",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/59478/000005947826000013/lly-20251231.htm#ie29e2ff1768b405fafd5fdbb3e5057f6_16",
+        "note_en": "For adults with obesity or overweight with at least one weight-related comorbidity under the cited label.",
+        "note_ko": "공시에 인용된 허가 범위는 성인 비만 또는 체중 관련 동반질환이 있는 과체중 환자를 포함합니다."
+      }
+    ]
+  },
+  {
+    "id": "covid",
+    "title_en": "COVID-19",
+    "title_ko": "코로나19",
+    "area": "infectious",
+    "text": "Coronavirus disease COVID-19. This node links preventive vaccination and treatment products to the same disease while preserving their distinct clinical roles.",
+    "products": [
+      {
+        "ticker": "MRK",
+        "product": "Lagevrio",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/310158/000031015826000063/mrk-20251231.htm#i8a76267127a74bd7861180372b8f2b53_16",
+        "note_en": "An oral antiviral treatment available in the U.S. under Emergency Use Authorization as described in the filing.",
+        "note_ko": "공시는 미국에서 긴급사용승인으로 이용할 수 있는 경구용 항바이러스 치료제로 설명합니다."
+      },
+      {
+        "ticker": "PFE",
+        "product": "Comirnaty",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/78003/000007800326000026/pfe-20251231.htm#i8b50a6660a8d4e9ca2cc36f05ea41a36_295",
+        "note_en": "Active immunization for COVID-19 prevention. The filing covers multiple formulations.",
+        "note_ko": "코로나19 예방 목적의 능동 면역에 사용합니다. 공시에는 여러 제형이 포함됩니다."
+      },
+      {
+        "ticker": "PFE",
+        "product": "Paxlovid",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/78003/000007800326000026/pfe-20251231.htm#i8b50a6660a8d4e9ca2cc36f05ea41a36_295",
+        "note_en": "Treatment of COVID-19 in certain high-risk patients.",
+        "note_ko": "일부 중증 진행 고위험 환자의 코로나19 치료에 사용합니다."
+      }
+    ]
+  },
+  {
+    "id": "hpv",
+    "title_en": "HPV-related disease prevention",
+    "title_ko": "HPV 관련 질환 예방",
+    "area": "infectious",
+    "text": "Human papillomavirus prevention through vaccination to reduce selected HPV-related diseases. Vaccine coverage depends on the formulation and market label.",
+    "products": [
+      {
+        "ticker": "MRK",
+        "product": "Gardasil / Gardasil 9",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/310158/000031015826000063/mrk-20251231.htm#i8a76267127a74bd7861180372b8f2b53_16",
+        "note_en": "The filing groups two HPV vaccines. Authorized populations and uses vary by vaccine and market.",
+        "note_ko": "공시는 두 HPV 백신 매출을 묶습니다. 허가 대상과 범위는 백신과 시장별로 다릅니다."
+      }
+    ]
+  },
+  {
+    "id": "pah",
+    "title_en": "Pulmonary arterial hypertension",
+    "title_ko": "폐동맥고혈압",
+    "area": "cardiometabolic",
+    "text": "Pulmonary arterial hypertension in adults, a pulmonary vascular disease. Related medicines are used in a specific pulmonary hypertension population.",
+    "products": [
+      {
+        "ticker": "MRK",
+        "product": "Winrevair",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/310158/000031015826000063/mrk-20251231.htm#i8a76267127a74bd7861180372b8f2b53_16",
+        "note_en": "For treatment of adults with pulmonary arterial hypertension as described in the filing.",
+        "note_ko": "공시는 성인 폐동맥고혈압 환자 치료를 설명합니다."
+      }
+    ]
+  },
+  {
+    "id": "rsv",
+    "title_en": "RSV prevention",
+    "title_ko": "RSV 감염 예방",
+    "area": "infectious",
+    "text": "Respiratory syncytial virus infection prevention through vaccination. Authorized populations vary by region.",
+    "products": [
+      {
+        "ticker": "PFE",
+        "product": "Abrysvo",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/78003/000007800326000026/pfe-20251231.htm#i8b50a6660a8d4e9ca2cc36f05ea41a36_295",
+        "note_en": "Respiratory syncytial virus prevention. The filing describes distinct populations and regional approvals.",
+        "note_ko": "호흡기세포융합바이러스 감염 예방에 사용합니다. 공시는 대상 집단과 지역별 허가를 구분합니다."
+      }
+    ]
+  },
+  {
+    "id": "tnbc",
+    "title_en": "Triple-negative breast cancer",
+    "title_ko": "삼중음성 유방암",
+    "area": "oncology",
+    "text": "Triple-negative breast cancer, distinct from hormone receptor positive breast cancer. Immune checkpoint therapy is used in eligible high-risk early and advanced disease settings.",
+    "products": [
+      {
+        "ticker": "MRK",
+        "product": "Keytruda",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/310158/000031015826000063/mrk-20251231.htm#i8a76267127a74bd7861180372b8f2b53_16",
+        "note_en": "Selected high-risk early or advanced triple-negative breast cancers. The sales line combines Keytruda and Keytruda Qlex.",
+        "note_ko": "일부 고위험 초기 또는 진행성 삼중음성 유방암에 사용합니다. 매출은 Keytruda와 Keytruda Qlex의 합계입니다."
+      }
+    ]
+  },
+  {
+    "id": "melanoma",
+    "title_en": "Melanoma",
+    "title_ko": "흑색종",
+    "area": "oncology",
+    "text": "Melanoma skin cancer. Immune checkpoint therapy is approved in selected treatment and postoperative adjuvant settings.",
+    "products": [
+      {
+        "ticker": "MRK",
+        "product": "Keytruda",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/310158/000031015826000063/mrk-20251231.htm#i8a76267127a74bd7861180372b8f2b53_16",
+        "note_en": "The filing describes selected patients with melanoma, including certain adjuvant settings. The sales line includes Keytruda Qlex.",
+        "note_ko": "공시는 일부 흑색종과 수술 후 보조 치료 범위를 설명합니다. 매출 항목에는 Keytruda Qlex도 포함됩니다."
+      }
+    ]
+  },
+  {
+    "id": "urothelial",
+    "title_en": "Urothelial cancer",
+    "title_ko": "요로상피암",
+    "area": "oncology",
+    "text": "Urothelial malignancies including bladder cancer. Checkpoint therapy is used in selected non-muscle-invasive, muscle-invasive or advanced settings.",
+    "products": [
+      {
+        "ticker": "MRK",
+        "product": "Keytruda",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/310158/000031015826000063/mrk-20251231.htm#i8a76267127a74bd7861180372b8f2b53_16",
+        "note_en": "Selected urothelial and bladder cancer settings, some in combination. The sales line includes Keytruda Qlex.",
+        "note_ko": "일부 요로상피암 및 방광암에 사용하며 병용 치료를 포함할 수 있습니다. 매출에는 Keytruda Qlex도 포함됩니다."
+      }
+    ]
+  },
+  {
+    "id": "plaque-psoriasis",
+    "title_en": "Plaque psoriasis",
+    "title_ko": "판상 건선",
+    "area": "immunology",
+    "text": "Moderate to severe plaque psoriasis, an inflammatory skin disease. Targeted immune therapy is used in selected adult and pediatric patients.",
+    "products": [
+      {
+        "ticker": "LLY",
+        "product": "Taltz",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/59478/000005947826000013/lly-20251231.htm#ie29e2ff1768b405fafd5fdbb3e5057f6_16",
+        "note_en": "Moderate to severe plaque psoriasis in adults and pediatric patients aged six years and older under the cited label.",
+        "note_ko": "공시에 인용된 허가 범위는 중등도·중증 판상 건선이 있는 성인과 만 6세 이상 소아를 포함합니다."
+      }
+    ]
+  },
+  {
+    "id": "psoriatic-arthritis",
+    "title_en": "Psoriatic arthritis",
+    "title_ko": "건선성 관절염",
+    "area": "immunology",
+    "text": "Active psoriatic arthritis, an inflammatory joint condition associated with psoriasis. The role is distinct from treatment of plaque psoriasis alone.",
+    "products": [
+      {
+        "ticker": "LLY",
+        "product": "Taltz",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/59478/000005947826000013/lly-20251231.htm#ie29e2ff1768b405fafd5fdbb3e5057f6_16",
+        "note_en": "Active psoriatic arthritis in adults.",
+        "note_ko": "성인의 활동성 건선성 관절염에 사용합니다."
+      }
+    ]
+  },
+  {
+    "id": "axial-spondyloarthritis",
+    "title_en": "Axial spondyloarthritis",
+    "title_ko": "축성 척추관절염",
+    "area": "immunology",
+    "text": "Axial inflammatory rheumatic disease. This node groups ankylosing spondylitis and active non-radiographic axial spondyloarthritis as related uses.",
+    "products": [
+      {
+        "ticker": "LLY",
+        "product": "Taltz",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/59478/000005947826000013/lly-20251231.htm#ie29e2ff1768b405fafd5fdbb3e5057f6_16",
+        "note_en": "The filing identifies ankylosing spondylitis and active non-radiographic axial spondyloarthritis in adults.",
+        "note_ko": "공시는 성인 강직성 척추염과 활동성 비방사선학적 축성 척추관절염을 설명합니다."
+      }
+    ]
+  },
+  {
+    "id": "atrial-fibrillation",
+    "title_en": "Nonvalvular atrial fibrillation",
+    "title_ko": "비판막성 심방세동",
+    "area": "cardiometabolic",
+    "text": "Nonvalvular atrial fibrillation. Oral anticoagulation has a stroke and systemic embolism risk reduction role in eligible patients.",
+    "products": [
+      {
+        "ticker": "PFE",
+        "product": "Eliquis",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/78003/000007800326000026/pfe-20251231.htm#i8b50a6660a8d4e9ca2cc36f05ea41a36_295",
+        "note_en": "The filing lists nonvalvular atrial fibrillation as a primary use. Reported revenue includes alliance and product revenue.",
+        "note_ko": "공시는 비판막성 심방세동을 주요 적응증으로 제시합니다. 매출에는 제휴 및 제품 매출이 포함됩니다."
+      }
+    ]
+  },
+  {
+    "id": "venous-thromboembolism",
+    "title_en": "Venous thromboembolism",
+    "title_ko": "정맥혈전색전증",
+    "area": "cardiometabolic",
+    "text": "Venous thromboembolism includes deep vein thrombosis and pulmonary embolism. Anticoagulation is used in appropriate clinical settings.",
+    "products": [
+      {
+        "ticker": "PFE",
+        "product": "Eliquis",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/78003/000007800326000026/pfe-20251231.htm#i8b50a6660a8d4e9ca2cc36f05ea41a36_295",
+        "note_en": "The filing lists deep vein thrombosis and pulmonary embolism. Reported revenue includes alliance and product revenue.",
+        "note_ko": "공시는 심부정맥혈전증과 폐색전증을 주요 적응증으로 제시합니다. 매출에는 제휴 및 제품 매출이 포함됩니다."
+      }
+    ]
+  },
+  {
+    "id": "pneumococcal",
+    "title_en": "Pneumococcal disease prevention",
+    "title_ko": "폐렴구균 질환 예방",
+    "area": "infectious",
+    "text": "Pneumococcal disease prevention through conjugate vaccination. This includes selected invasive disease or pneumonia indications depending on product and population.",
+    "products": [
+      {
+        "ticker": "PFE",
+        "product": "Prevnar family",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/78003/000007800326000026/pfe-20251231.htm#i8b50a6660a8d4e9ca2cc36f05ea41a36_295",
+        "note_en": "The family includes different pneumococcal vaccine products. Prevention claims depend on formulation and market label.",
+        "note_ko": "제품군에는 서로 다른 폐렴구균 백신이 포함됩니다. 예방 허가 범위는 제형과 시장별로 다릅니다."
+      }
+    ]
+  },
+  {
+    "id": "attr-cm",
+    "title_en": "ATTR cardiomyopathy",
+    "title_ko": "ATTR 아밀로이드 심근병증",
+    "area": "cardiometabolic",
+    "text": "Transthyretin-mediated amyloid cardiomyopathy, also called ATTR-CM. Cardiac amyloidosis is distinct from the polyneuropathy manifestation.",
+    "products": [
+      {
+        "ticker": "PFE",
+        "product": "Vyndaqel family",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/78003/000007800326000026/pfe-20251231.htm#i8b50a6660a8d4e9ca2cc36f05ea41a36_295",
+        "note_en": "The filing identifies transthyretin amyloid cardiomyopathy as a primary use. Family formulations and approvals vary by market.",
+        "note_ko": "공시는 트랜스티레틴 아밀로이드 심근병증을 주요 적응증으로 제시합니다. 제품군 제형과 허가는 시장별로 다릅니다."
+      }
+    ]
+  },
+  {
+    "id": "attr-pn",
+    "title_en": "ATTR polyneuropathy",
+    "title_ko": "ATTR 아밀로이드 다발신경병증",
+    "area": "neurology",
+    "text": "Transthyretin amyloidosis with peripheral polyneuropathy. Regional approval scope differs from the related cardiomyopathy indication.",
+    "products": [
+      {
+        "ticker": "PFE",
+        "product": "Vyndaqel family",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/78003/000007800326000026/pfe-20251231.htm#i8b50a6660a8d4e9ca2cc36f05ea41a36_295",
+        "note_en": "The filing identifies polyneuropathy for the product family. The specific use and formulation depend on the jurisdiction.",
+        "note_ko": "공시는 제품군의 다발신경병증 적응증을 제시합니다. 구체적인 적응증과 제형은 해당 지역의 허가에 따릅니다."
+      }
+    ]
+  },
+  {
+    "id": "heart-failure",
+    "title_en": "Heart failure",
+    "title_ko": "심부전",
+    "area": "cardiometabolic",
+    "text": "Heart failure in adults. An SGLT2 inhibitor is used to reduce the risk of cardiovascular death and hospitalization in appropriate patients.",
+    "products": [
+      {
+        "ticker": "LLY",
+        "product": "Jardiance",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/59478/000005947826000013/lly-20251231.htm#ie29e2ff1768b405fafd5fdbb3e5057f6_16",
+        "note_en": "The filing describes reduced risk of cardiovascular death and hospitalization in adult heart failure. The association concerns Jardiance itself within a broader reported sales line.",
+        "note_ko": "공시는 성인 심부전에서 심혈관계 사망과 입원 위험 감소를 설명합니다. 이 적응증은 제품군 중 Jardiance에 해당합니다."
+      }
+    ]
+  },
+  {
+    "id": "ckd",
+    "title_en": "Chronic kidney disease",
+    "title_ko": "만성 신장질환",
+    "area": "cardiometabolic",
+    "text": "Chronic kidney disease in adults at risk for progression. The therapeutic context includes reducing specified kidney and cardiovascular outcomes.",
+    "products": [
+      {
+        "ticker": "LLY",
+        "product": "Jardiance",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/59478/000005947826000013/lly-20251231.htm#ie29e2ff1768b405fafd5fdbb3e5057f6_16",
+        "note_en": "Adults with chronic kidney disease at risk of progression under the cited label. The association concerns Jardiance itself within a broader reported sales line.",
+        "note_ko": "공시에 인용된 허가 범위는 진행 위험이 있는 성인 만성 신장질환 환자를 포함합니다. 이 적응증은 제품군 중 Jardiance에 해당합니다."
+      }
+    ]
+  },
+  {
+    "id": "sleep-apnea",
+    "title_en": "Obstructive sleep apnea",
+    "title_ko": "폐쇄성 수면무호흡증",
+    "area": "cardiometabolic",
+    "text": "Moderate to severe obstructive sleep apnea in adults with obesity, a sleep-related breathing condition associated with obesity.",
+    "products": [
+      {
+        "ticker": "LLY",
+        "product": "Zepbound",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/59478/000005947826000013/lly-20251231.htm#ie29e2ff1768b405fafd5fdbb3e5057f6_16",
+        "note_en": "Moderate to severe obstructive sleep apnea in adults with obesity under the cited label.",
+        "note_ko": "공시에 인용된 허가 범위는 비만이 있는 성인의 중등도·중증 폐쇄성 수면무호흡증을 포함합니다."
+      }
+    ]
+  }
+]

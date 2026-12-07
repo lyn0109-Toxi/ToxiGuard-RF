@@ -20,17 +20,16 @@ Deploy all files together, including `nora_data.py`, `nora_ui.py`, `data/`, and
 ## What the initial screen contains
 
 The bundled dataset contains **2023–2025** annual consolidated revenue for
-**Eli Lilly, Pfizer, and Merck & Co. (US/MSD)**. These are official report
-snapshots checked on **2026-09-28**, not a live feed. See
+**Eli Lilly, Pfizer, Merck & Co. (US/MSD), and Johnson & Johnson**.
+The app shows when each official report snapshot was verified. See
 [source tables and provenance](data/SOURCES.md). Original reported precision is
 preserved: whole USD millions are converted to USD units without implying
 greater accuracy. Source pages, report identifiers, fiscal dates and notes are
 included with the rows.
 
-The wider registry supports SEC refresh for 18 issuers. Search availability does
-not guarantee that an annual revenue tag is available for that company. Domestic
-Korean companies/DART, currency conversion and quarterly/TTM comparisons are
-outside the current coverage.
+The wider registry supports SEC refresh for 18 issuers. Annual revenue coverage
+depends on the issuer's available consolidated tags. Korean issuer lookup is
+available in **Live company filings → OpenDART**.
 
 ## Compare products, markets and company fundamentals
 
@@ -75,9 +74,26 @@ SEC_USER_AGENT = "Organization contact@example.org"
 Replace the example with a real operator contact; do not commit secrets. Without
 configuration, the client truthfully identifies NORA and this repository URL.
 SEC may deny a deployment's network/IP even when the header is configured.
-The app reports failures and retains the original source and date of any
-previously loaded data. Successful results are cached for one hour with their
-original retrieval timestamp. Companies are loaded sequentially.
+The app groups refresh failures and retains the original source and date of
+previously loaded data. When a request is refused, rate-limited, or blocked
+by the proxy, the remaining requests in that refresh are paused. Successful
+results are cached for one hour with their original retrieval timestamp.
+
+## Live company filings
+
+Select **Live company filings** in the sidebar or open it from the company
+comparison. **SEC EDGAR** retrieves the selected issuer's profile and up to 15
+recent filings directly from SEC Submissions. Filing and report dates appear
+alongside the filing links. The separate SEC revenue button refreshes annual
+company sales.
+
+**OpenDART** can look up Korean listed companies by name or exchange ticker.
+An eight-digit DART company code also works directly. It retrieves the company
+profile, recent filings and the selected year's consolidated statements.
+The statements keep their reported currency. Configure `OPENDART_API_KEY`
+as a Streamlit secret or a secure environment binding and allow HTTPS to
+`opendart.fss.or.kr` in the app's runtime.
+[OpenDART API portal](https://opendart.fss.or.kr/)
 
 ## Comparison rules
 

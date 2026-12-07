@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import copy
-import html
 import json
 import os
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
@@ -14,6 +13,7 @@ import streamlit as st
 from chart_theme import CHART_CONFIG, apply_chart_style
 from rf_i18n import bi
 from telmisartan_case import build_handoff, compare_strategies, load_case, sensitivity, validate_handoff
+from workspace_visuals import render_hero
 
 VCC_URL = 'https://toxiguard-vcc-jkpjgwyuzbu5vbudizucm5.streamlit.app/'
 COLORS = ['#087966', '#255CB1', '#A64821', '#7441A2', '#5A651C']
@@ -362,8 +362,8 @@ def render(app):
     case = load_case()
     initialize(case)
     title = case.get('title_ko' if st.session_state.get('rf_lang') == 'ko' else 'title_en', 'Telmisartan')
-    st.markdown(f'<div class="nora-hero">'
-                f'<h1>{html.escape(title)}</h1><p>{bi("Compare product strategies, revenue assumptions and the development evidence needed next.", "제품 전략·매출 가정·다음 개발 단계에 필요한 근거를 함께 비교하세요.")}</p></div>', unsafe_allow_html=True)
+    render_hero(title, bi('Compare product strategies, revenue assumptions and development evidence.',
+                          '제품 전략·매출 가정·개발 근거를 함께 비교하세요.'))
     st.caption(f"{bi('Evidence date', '근거 확인일')}: {case.get('as_of', '')} · {case.get('market', '')} · "
                + bi('Results: KRW 100 million', '결과 단위: 억원'))
     st.info(bi('CASE STUDY · Commercial figures are editable scenarios. They are not reported sales forecasts or a development recommendation.',

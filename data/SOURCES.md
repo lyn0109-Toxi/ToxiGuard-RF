@@ -1,8 +1,8 @@
 # NORA 공식 연차보고서 매출 저장본
 
-확인 시각: **2026-09-28 15:56:27 UTC**. 파일: `revenue_snapshot.json`.
+파일: `revenue_snapshot.json`. 확인 시각: LLY·PFE·MRK **2026-09-28 15:56:27 UTC**, JNJ **2026-12-07 00:32:24 UTC**.
 
-이 자료는 웹에서 직접 확인한 공식 보고서 표를 저장한 초기 데이터입니다. 실시간 SEC API 응답, 추정치, 전망치 또는 현재 분기 실적이 아닙니다. 각 회사의 2025년 보고서에 수록된 2023–2025년 연결 연간 매출을 사용합니다. 표의 기간은 매년 12월 31일 종료 연도이며 JSON에는 1월 1일–12월 31일의 연간 보고기간을 기록했습니다.
+이 자료는 웹에서 직접 확인한 공식 보고서 표를 저장한 연간 자료입니다. 각 회사의 2025년 보고서에 수록된 2023–2025년 연결 연간 매출을 사용합니다. LLY·PFE·MRK의 회계기간은 1월 1일–12월 31일이고, JNJ는 보고서의 실제 주 단위 회계기간을 사용합니다.
 
 원표의 USD 백만 단위 값을 **1,000,000배**하여 JSON의 `revenue`에 USD 정수로 저장합니다. 이는 표시 단위 변환이며 원표보다 높은 정밀도를 의미하지 않습니다. 예를 들어 65,179 USD million은 65,179,000,000 USD입니다. 보고서 개정, 표시 단위 변경 또는 이후 비교열 재작성에 따라 다른 출처의 과거 값과 차이가 날 수 있습니다. `filed`는 참조한 보고서의 제출일이며 매출이 발생한 연도의 제출일이 아닙니다.
 
@@ -11,6 +11,7 @@
 | Eli Lilly and Company (LLY) | 34,124 | 45,043 | 65,179 | Revenue |
 | Pfizer Inc. (PFE) | 59,553 | 63,627 | 62,579 | Revenues |
 | Merck & Co., Inc. (MRK) | 60,115 | 64,168 | 65,011 | Sales |
+| Johnson & Johnson (JNJ) | 85,159 | 88,821 | 94,193 | Sales to customers |
 
 ## Eli Lilly and Company
 
@@ -31,6 +32,12 @@
 - 연결 Sales 행, 2025 / 2024 / 2023 비교열을 사용했습니다. 같은 보고서의 Total Sales 표(PDF 3쪽)와 교차 확인했습니다.
 - [SEC 제출 내역](https://www.sec.gov/Archives/edgar/data/310158/0000310158-26-000063-index.html) 및 보고서 표지: 2026-02-24, accession `0000310158-26-000063`.
 - 회사 전체 연결 매출이므로 동물의약품 부문을 포함합니다. Pharmaceutical 부문만의 매출과 혼동하면 안 됩니다. 미국 Merck & Co., Inc. 데이터이며 독일 Merck KGaA 데이터가 아닙니다.
+
+## Johnson & Johnson
+
+- 원자료: [2025 Form 10-K, Consolidated Statements of Earnings, 인쇄 p.44](https://www.sec.gov/Archives/edgar/data/200406/000020040626000016/jnj-20251228.htm#i4d4483ed6e3e4767b23154f4b8acf0fc_124). 연결 Sales to customers 행의 2025 / 2024 / 2023 열을 사용했습니다. 2026-02-11 제출, accession `0000200406-26-000016`.
+- 회계연도는 12월 말에 가장 가까운 일요일에 끝납니다. 2023년 2023-01-02–2023-12-31, 2024년 2024-01-01–2024-12-29, 2025년 2024-12-30–2025-12-28은 각각 52주입니다. 날짜와 금액은 [SEC Company Facts](https://data.sec.gov/api/xbrl/companyfacts/CIK0000200406.json)의 동일 보고서 연간 항목과 대조했습니다. [연차보고서 회계연도 기준](https://www.sec.gov/Archives/edgar/data/200406/000020040626000016/jnj-20251228.htm#i-46)
+- Innovative Medicine과 MedTech를 포함한 연결 계속영업 매출입니다. 2023년 8월 23일 분리 전 Kenvue 소비자 건강 사업은 중단영업으로 분류됐습니다. [연차보고서 주석 21](https://www.sec.gov/Archives/edgar/data/200406/000020040626000016/jnj-20251228.htm#i4d4483ed6e3e4767b23154f4b8acf0fc_232)
 
 ## 업데이트 원칙
 

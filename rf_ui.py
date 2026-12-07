@@ -6,6 +6,7 @@ import streamlit as st
 from dataclasses import asdict
 from chart_theme import CHART_CONFIG, apply_chart_style
 from rf_i18n import tr, bi
+from workspace_visuals import render_hero
 
 COLORS=['#087966','#A64821','#255CB1']
 def table(df):
@@ -18,7 +19,9 @@ def chart(fig, currency):
 def render(app, show_language=True):
     if show_language:
         st.sidebar.radio('Language / 언어',['en','ko'],format_func=lambda x:'English' if x=='en' else '한국어',key='rf_lang',horizontal=True)
-    st.markdown(f'<div class="rf-hero"><h1>{bi("Product revenue scenarios","제품 매출 시나리오")}</h1><p>{bi("Compare commercial pathways and identify the evidence needed for your next decision.","사업 시나리오를 비교하고 다음 의사결정에 필요한 근거를 확인합니다.")}</p></div>',unsafe_allow_html=True)
+    render_hero(bi('Product revenue scenarios', '제품 매출 시나리오'),
+                bi('Compare commercial pathways and the evidence behind each assumption.',
+                   '사업 시나리오와 각 가정의 근거를 비교하세요.'))
     x,p,matched=app.sidebar_inputs()
     if x.revenue_scope=='Company total':
         st.error(bi('Company revenue cannot define a product market. Provide a matching product or indication revenue anchor.','회사 전체 매출로 제품 시장을 계산할 수 없습니다. 제품·적응증 범위에 맞는 매출 근거를 입력하세요.'))

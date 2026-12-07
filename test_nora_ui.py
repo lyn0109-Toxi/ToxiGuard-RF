@@ -55,13 +55,34 @@ class NoraInteractionTests(unittest.TestCase):
         app=self.app()
         original=copy.deepcopy(app.session_state.nora_records)
         response=requests.Response();response.status_code=403
-        with patch('nora_ui.cached_fetch',side_effect=requests.HTTPError('Forbidden',response=response)):
+        with patch('nora_ui.cached_fetch',side_effect=requests.HTTPError('Forbidden',response=response)) as fetch:
             app.button(key='nora_refresh').click().run()
+        self.assertEqual(fetch.call_count, 1)
         self.assertEqual(app.session_state.nora_records,original)
-        self.assertEqual(len(app.warning),3)
-        self.assertTrue(all('403' in message.value for message in app.warning))
+        self.assertEqual(len(app.warning),1)
+        self.assertIn('403', app.warning[0].value)
+        self.assertIn('남은 요청을 중단했습니다 · PFE, MRK', app.warning[0].value)
         self.assertTrue(any('실시간 조회 결과가 아닙니다' in message.value for message in app.info))
         self.assertEqual(list(app.exception),[])
+
+    def test_jnj_saved_sales_remain_available_after_denied_refresh(self):
+        app = self.app()
+        app.multiselect(key='nora_selected').set_value(['LLY', 'PFE', 'MRK', 'JNJ']).run()
+        response = requests.Response()
+        response.status_code = 403
+        with patch('nora_ui.cached_fetch', side_effect=requests.HTTPError('Forbidden', response=response)):
+            app.button(key='nora_refresh').click().run()
+
+        comparison = app.dataframe[0].value.set_index('티커')
+        self.assertEqual(set(comparison.index), {'LLY', 'PFE', 'MRK', 'JNJ'})
+        self.assertEqual(comparison.loc['JNJ', '매출 (십억 단위)'], 94.193)
+        self.assertAlmostEqual(comparison.loc['JNJ', '전년 대비 (%)'], (94193 / 88821 - 1) * 100)
+        self.assertFalse(any('회계연도 자료 없음: JNJ' in item.value for item in app.warning))
+        self.assertEqual(len([item for item in app.warning if '403' in item.value]), 1)
+        timestamps = load_snapshot()['retrieved_at_by_ticker']
+        self.assertEqual(app.session_state.nora_retrieved['JNJ'], timestamps['JNJ'])
+        self.assertTrue(any(f'{timestamps["JNJ"][:10]} · JNJ' in item.value for item in app.info))
+        self.assertFalse(app.exception)
 
     def test_successful_refresh_replaces_only_requested_company(self):
         app=self.app()

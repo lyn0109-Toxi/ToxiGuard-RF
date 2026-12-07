@@ -234,38 +234,70 @@ def _cash_flow_chart(stress):
     rows = stress[stress['ticker'] == ticker]
     fig = go.Figure()
     unit = bi('USD bn', '십억 달러')
-    hover = '%{x:.0f} · %{fullData.name}<br>%{y:,.2f} ' + unit + '<extra></extra>'
+    hover = '%{fullData.name} %{y:,.2f} ' + unit
+    principal_rows = rows[rows['debt_due'].gt(0)]
+    if not principal_rows.empty:
+        principal_colors = ['#D37F79' if shortfall else '#C9B9DE'
+                            for shortfall in principal_rows['principal_shortfall']]
+        fig.add_bar(
+            x=principal_rows['fiscal_year'], y=principal_rows['debt_due'], width=0.48,
+            name=bi('Principal due', '원금 상환액'), marker_color=principal_colors,
+            hovertemplate=hover + '<extra></extra>',
+        )
+
+    stress_context = []
+    for row in rows.itertuples():
+        details = []
+        if row.base_fcff > 0:
+            change = row.fcff / row.base_fcff - 1
+            details.append(f"{bi('Versus base', '기준 대비')} {change:+.1%}")
+        if pd.notna(row.debt_coverage):
+            details.append(f"{bi('Principal coverage', '원금 상환 커버리지')} {row.debt_coverage:.2f}×")
+        stress_context.append('<br>' + ' · '.join(details) if details else '')
+
     series = [
         ('base_fcff', bi('Base FCFF', '기준 FCFF'), SCENARIO_COLORS['base'], 'solid', 'circle'),
         ('fcff', bi('Stress FCFF', '스트레스 FCFF'), SCENARIO_COLORS['stress'], 'dash', 'diamond'),
     ]
-    if rows['debt_due'].gt(0).any():
-        series.append(('debt_due', bi('Principal due', '원금 상환액'), '#665292', 'dot', 'square'))
-
     for column, name, color, dash, symbol in series:
-        values = rows[column].where(rows[column].gt(0)) if column == 'debt_due' else rows[column]
+        is_stress = column == 'fcff'
         fig.add_scatter(
-            x=rows['fiscal_year'], y=values, mode='lines+markers', name=name,
-            line=dict(color=color, dash=dash, width=3),
-            marker=dict(symbol=symbol, size=8),
-            hovertemplate=hover,
+            x=rows['fiscal_year'], y=rows[column], mode='lines+markers', name=name,
+            fill='tonexty' if is_stress else None, fillcolor='rgba(170,53,88,0.12)',
+            line=dict(color=color, dash=dash, width=3.4),
+            marker=dict(symbol=symbol, size=9, line=dict(color='white', width=1)),
+            customdata=stress_context if is_stress else None,
+            hovertemplate=hover + ('%{customdata}' if is_stress else '') + '<extra></extra>',
         )
 
+    st.caption(bi(
+        'Shading shows the gap between base and stress cash flow. Columns show modeled principal due.',
+        '음영은 기준과 스트레스 현금흐름의 차이를, 막대는 모형에 반영한 원금 상환액을 표시합니다.',
+    ) if not principal_rows.empty else bi(
+        'Shading shows the gap between base and stress cash flow.',
+        '음영은 기준과 스트레스 현금흐름의 차이를 표시합니다.',
+    ))
     alerts = rows[rows['principal_shortfall'] | rows['fcff_decline']]
     if not alerts.empty:
+        triggers = [
+            ' · '.join(label for enabled, label in (
+                (row.principal_shortfall, bi('Below 1.0× principal coverage', '원금 상환 커버리지 1.0배 미만')),
+                (row.fcff_decline, bi('FCFF more than 20% below base', 'FCFF가 기준 대비 20% 넘게 감소')),
+            ) if enabled)
+            for row in alerts.itertuples()
+        ]
         fig.add_scatter(
             x=alerts['fiscal_year'], y=alerts['fcff'],
             mode='markers', name=bi('Review threshold reached', '검토 기준 도달'),
             marker=dict(color='#a62924', symbol='x', size=15, line=dict(color='white', width=1)),
-            hovertemplate='%{x:.0f} · %{fullData.name}<br>'
-                          + bi('Stress FCFF', '스트레스 FCFF') + ' %{y:,.2f} ' + unit + '<extra></extra>',
+            customdata=triggers, hovertemplate='%{customdata}<extra></extra>',
         )
         st.caption(bi(
             'An × marks a year when stress FCFF falls short of principal or is more than 20% below base FCFF.',
             '× 표시는 스트레스 FCFF가 원금 상환액보다 적거나 기준 FCFF보다 20% 넘게 감소한 연도입니다.',
         ))
 
-    apply_chart_style(fig, height=320, hovermode='x unified')
+    apply_chart_style(fig, height=350, hovermode='x unified')
     fig.update_xaxes(title=bi('Forecast fiscal year', '예측 회계연도'),
                      tickmode='array', tickvals=rows['fiscal_year'])
     fig.update_yaxes(title=unit, rangemode='tozero', zeroline=True)

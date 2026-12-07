@@ -1,6 +1,9 @@
 {
   "schema_version": 1,
   "retrieved_at": "2026-09-28T15:56:27Z",
+  "retrieved_at_by_ticker": {
+    "JNJ": "2026-12-07T00:32:24Z"
+  },
   "description": "공식 2025년 연차보고서에 수록된 2023–2025년 연결 연간 매출의 저장본입니다. 실시간 조회가 아닙니다. 원표의 USD 백만 단위 보고값을 1,000,000배하여 USD 정수로 저장했으며, 원표보다 높은 정밀도를 의미하지 않습니다.",
   "records": [
     {
@@ -155,6 +158,57 @@
       "year_basis": "issuer_report",
       "source_kind": "official_report_snapshot",
       "source_note": "2025 Form 10-K, Consolidated Statement of Income, p.77 (PDF 79쪽). 연결 Sales 65,011 USD million. 동물의약품 부문을 포함한 회사 전체 매출이며 백만 단위 표시 정밀도를 유지한 저장본입니다."
+    },
+    {
+      "ticker": "JNJ",
+      "company": "Johnson & Johnson",
+      "fiscal_year": 2023,
+      "period_start": "2023-01-02",
+      "period_end": "2023-12-31",
+      "revenue": 85159000000,
+      "currency": "USD",
+      "concept": "Sales to customers",
+      "taxonomy": "official-report",
+      "filed": "2026-02-11",
+      "accession": "0000200406-26-000016",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/200406/000020040626000016/jnj-20251228.htm#i4d4483ed6e3e4767b23154f4b8acf0fc_124",
+      "year_basis": "issuer_report",
+      "source_kind": "official_report_snapshot",
+      "source_note": "2025 Form 10-K, Consolidated Statements of Earnings, p.44. 2023년 비교열의 연결 고객 매출 85,159 USD million. Innovative Medicine 및 MedTech를 포함한 계속영업 기준이며, 분리 전 Kenvue 소비자 건강 사업은 중단영업으로 분류했습니다."
+    },
+    {
+      "ticker": "JNJ",
+      "company": "Johnson & Johnson",
+      "fiscal_year": 2024,
+      "period_start": "2024-01-01",
+      "period_end": "2024-12-29",
+      "revenue": 88821000000,
+      "currency": "USD",
+      "concept": "Sales to customers",
+      "taxonomy": "official-report",
+      "filed": "2026-02-11",
+      "accession": "0000200406-26-000016",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/200406/000020040626000016/jnj-20251228.htm#i4d4483ed6e3e4767b23154f4b8acf0fc_124",
+      "year_basis": "issuer_report",
+      "source_kind": "official_report_snapshot",
+      "source_note": "2025 Form 10-K, Consolidated Statements of Earnings, p.44. 2024년 비교열의 연결 고객 매출 88,821 USD million. Innovative Medicine 및 MedTech를 포함한 계속영업의 실제 52주 회계기간입니다."
+    },
+    {
+      "ticker": "JNJ",
+      "company": "Johnson & Johnson",
+      "fiscal_year": 2025,
+      "period_start": "2024-12-30",
+      "period_end": "2025-12-28",
+      "revenue": 94193000000,
+      "currency": "USD",
+      "concept": "Sales to customers",
+      "taxonomy": "official-report",
+      "filed": "2026-02-11",
+      "accession": "0000200406-26-000016",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/200406/000020040626000016/jnj-20251228.htm#i4d4483ed6e3e4767b23154f4b8acf0fc_124",
+      "year_basis": "issuer_report",
+      "source_kind": "official_report_snapshot",
+      "source_note": "2025 Form 10-K, Consolidated Statements of Earnings, p.44. 연결 고객 매출 94,193 USD million. Innovative Medicine 및 MedTech를 포함한 계속영업의 실제 52주 회계기간입니다."
     }
   ]
 }

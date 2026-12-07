@@ -1,9 +1,7 @@
 """Bilingual company revenue workspace; source records remain unmodified."""
 from __future__ import annotations
 
-import base64
 import json
-import os
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -20,15 +18,15 @@ from financial_statements_ui import financial_facts, render as render_financial_
 from geographic_revenue_ui import render as render_geography
 from indication_revenue_ui import render as render_indications
 from issuer_risk_ui import render as render_risk, render_stress_inputs, render_stress_results
+from live_filings_ui import render as render_live_filings, setting
 from nora_data import build_comparison, fetch_company_revenue, search_companies
 from official_sources_ui import render as render_official_sources
 from pipeline_ui import render as render_pipeline
 from product_revenue_ui import render as render_products
 from rf_i18n import bi
+from workspace_visuals import render_company_summary, render_hero, render_shell
 
 DATA_PATH = Path(__file__).parent / 'data' / 'revenue_snapshot.json'
-BRAND_ICON = Path(__file__).parent / 'assets' / 'toxiguard-icon.png'
-WORKSPACE_CSS = BRAND_ICON.with_name('workspace.css')
 
 
 def load_snapshot():
@@ -38,27 +36,20 @@ def load_snapshot():
 
 
 def initialize():
-    if 'nora_records' not in st.session_state:
-        snapshot = load_snapshot()
-        st.session_state.nora_records = {
-            ticker: [r for r in snapshot['records'] if r['ticker'] == ticker]
-            for ticker in dict.fromkeys(r['ticker'] for r in snapshot['records'])
-        }
-        st.session_state.nora_retrieved = {
-            ticker: snapshot['retrieved_at'] for ticker in st.session_state.nora_records
-        }
+    snapshot = load_snapshot()
+    records = st.session_state.setdefault('nora_records', {})
+    dates = st.session_state.setdefault('nora_retrieved', {})
+    snapshot_dates = snapshot.get('retrieved_at_by_ticker', {})
+    missing_records = {}
+    for row in snapshot['records']:
+        ticker = row['ticker']
+        if not records.get(ticker):
+            missing_records.setdefault(ticker, []).append(row)
+    for ticker, rows in missing_records.items():
+        records[ticker] = rows
+        dates[ticker] = snapshot_dates.get(ticker, snapshot['retrieved_at'])
     st.session_state.setdefault('nora_selected', ['LLY', 'PFE', 'MRK'])
     st.session_state.setdefault('nora_errors', {})
-
-
-def style():
-    st.html(WORKSPACE_CSS)
-
-
-def brand_header():
-    icon = base64.b64encode(BRAND_ICON.read_bytes()).decode('ascii')
-    st.markdown(f'<div class="tg-brand"><img src="data:image/png;base64,{icon}" alt="">ToxiGuard-RF</div>',
-                unsafe_allow_html=True)
 
 
 def company_label(ticker, language=None):
@@ -82,37 +73,38 @@ def cached_fetch(ticker, user_agent):
     return {'records':records,'retrieved_at':datetime.now(timezone.utc).isoformat()}
 
 
-def refresh_error_messages(exc):
+def refresh_failure(exc):
+    """Return localized messages and whether to pause the remainder of this refresh."""
     if isinstance(exc, requests.exceptions.ProxyError):
-        return (
+        return True, (
             'The deployment proxy could not connect to data.sec.gov. Ask the operator to check outbound access.',
             '배포 환경의 프록시가 data.sec.gov에 연결하지 못했습니다. 운영자에게 외부 접속 허용 설정을 확인해 달라고 요청하세요.',
         )
     if isinstance(exc, requests.HTTPError) and exc.response is not None:
         status = exc.response.status_code
         if status == 403:
-            return (
-                'SEC rejected the request (403). Ask the operator to check the SEC contact setting and deployment network access.',
-                'SEC가 요청을 거부했습니다(403). 운영자에게 SEC 연락처와 배포 환경의 네트워크 설정을 확인해 달라고 요청하세요.',
+            return True, (
+                'The SEC request was denied (403). Check the deployment’s SEC_USER_AGENT contact and access to data.sec.gov.',
+                'SEC 조회가 거부됐습니다(403). 배포 환경의 SEC_USER_AGENT 연락처 설정과 data.sec.gov 접속을 확인하세요.',
             )
         if status == 429:
-            return ('SEC request limit reached. Please try again later.', 'SEC 요청 한도에 도달했습니다. 잠시 후 다시 시도하세요.')
+            return True, ('SEC request limit reached. Please try again later.',
+                          'SEC 요청 한도에 도달했습니다. 잠시 후 다시 시도하세요.')
     if isinstance(exc, (requests.Timeout, requests.ConnectionError)):
-        return ('Unable to connect to SEC. Please try again later.', 'SEC에 연결할 수 없습니다. 잠시 후 다시 시도하세요.')
+        return False, ('Unable to connect to SEC. Please try again later.',
+                       'SEC에 연결할 수 없습니다. 잠시 후 다시 시도하세요.')
     if exc.__cause__ is not None:
-        return refresh_error_messages(exc.__cause__)
-    return ('Annual revenue could not be retrieved. Check the company’s original report.',
-            '연간 매출을 가져오지 못했습니다. 회사의 원문 보고서를 확인하세요.')
+        return refresh_failure(exc.__cause__)
+    return False, ('Annual revenue could not be retrieved. Check the company’s original report.',
+                   '연간 매출을 가져오지 못했습니다. 회사의 원문 보고서를 확인하세요.')
 
 
 def refresh_selected():
-    user_agent = os.getenv('SEC_USER_AGENT', '')
-    try:
-        user_agent = st.secrets.get('SEC_USER_AGENT', user_agent)
-    except (FileNotFoundError, st.errors.StreamlitSecretNotFoundError):
-        pass
-    with st.status(bi('Retrieving annual company reports…', '회사별 연간 공시 자료를 조회하고 있습니다…')) as status:
-        for ticker in st.session_state.nora_selected:
+    user_agent = setting('SEC_USER_AGENT')
+    selected = list(st.session_state.nora_selected)
+    refreshed = 0
+    with st.spinner(bi('Retrieving annual company reports…', '회사별 연간 공시 자료를 조회하고 있습니다…')):
+        for index, ticker in enumerate(selected):
             try:
                 fetched = cached_fetch(ticker, user_agent)
                 rows = fetched['records']
@@ -121,12 +113,47 @@ def refresh_selected():
                 st.session_state.nora_records[ticker] = rows
                 st.session_state.nora_retrieved[ticker] = fetched['retrieved_at']
                 st.session_state.nora_errors.pop(ticker, None)
+                refreshed += 1
             except Exception as exc:
-                st.session_state.nora_errors[ticker] = refresh_error_messages(exc)
-        failed = any(t in st.session_state.nora_errors for t in st.session_state.nora_selected)
-        status.update(label=bi('Some companies could not be refreshed' if failed else 'Reports retrieved',
-                               '일부 회사의 자료를 갱신하지 못했습니다' if failed else '공시 자료를 가져왔습니다'),
-                      state='error' if failed else 'complete', expanded=False)
+                pause, messages = refresh_failure(exc)
+                remaining = selected[index + 1:]
+                if pause and remaining:
+                    english, korean = messages
+                    skipped = ', '.join(remaining)
+                    messages = (
+                        f'{english} Remaining requests were paused · {skipped}.',
+                        f'{korean} 이번 갱신에서 남은 요청을 중단했습니다 · {skipped}.',
+                    )
+                    st.session_state.nora_errors.update(dict.fromkeys(selected[index:], messages))
+                    break
+                st.session_state.nora_errors[ticker] = messages
+    if refreshed:
+        st.toast(bi(f'{refreshed} annual company reports loaded', f'{refreshed}개 회사의 연간 공시 자료를 불러왔습니다'))
+
+
+def show_refresh_notices(failures, snapshots):
+    for message, outcomes in failures.items():
+        with_data = ', '.join(ticker for ticker, has_data in outcomes if has_data)
+        without_data = ', '.join(ticker for ticker, has_data in outcomes if not has_data)
+        tickers = ', '.join(ticker for ticker, _ in outcomes)
+        heading = bi('SEC refresh failed', 'SEC 갱신 실패')
+        lines = [f'**{heading} · {tickers}**', message]
+        if with_data:
+            lines.append(bi(f'Previously loaded data remains visible · {with_data}',
+                            f'기존에 불러온 자료를 표시합니다 · {with_data}'))
+        if without_data:
+            lines.append(bi(f'No stored data available · {without_data}',
+                            f'표시할 자료가 없습니다 · {without_data}'))
+        st.warning('\n\n'.join(lines))
+
+    if snapshots:
+        label = bi('Official report snapshot', '공식 보고서 저장 자료')
+        details = [
+            bi(f'Checked (UTC) {date} · {", ".join(tickers)}', f'확인일 (UTC) {date} · {", ".join(tickers)}')
+            for date, tickers in snapshots.items()
+        ]
+        scope = bi('These saved annual figures are not a live feed.', '저장된 연간 실적이며 실시간 조회 결과가 아닙니다.')
+        st.info('\n\n'.join([f'**{label}**', *details, scope]))
 
 
 def revenue_rank(rows, currency):
@@ -254,10 +281,16 @@ def show_results(records):
     with c1:
         if st.session_state.get('nora_year') not in years:
             st.session_state.nora_year = default_year
-        year = st.selectbox(bi('Comparison fiscal year','비교 회계연도'),years,key='nora_year')
+        year = st.selectbox(
+            bi('Comparison fiscal year', '비교 회계연도'), years, key='nora_year',
+            help=bi(
+                'Company-wide reported revenue may include animal health, devices and collaboration revenue. Growth is not adjusted for currency or acquisitions.',
+                '회사 전체 공시 매출에는 동물의약품·의료기기·협업 매출이 포함될 수 있습니다. 성장률은 환율·인수 효과를 조정하지 않은 명목 수치입니다.',
+            ),
+        )
     with c2:
-        st.caption(bi('Company-wide reported revenue. May include animal health, medical devices and collaboration revenue. Growth is nominal, not adjusted for currency or acquisitions.',
-                      '회사 전체 공시 매출입니다. 동물의약품·의료기기·협업 매출 등이 포함될 수 있습니다. 성장률은 환율·인수 효과를 조정하지 않은 명목 수치입니다.'))
+        st.caption(bi('Consolidated revenue · Reporting currency · Nominal growth',
+                      '연결 매출 · 공시 통화 · 명목 성장률'))
     annual = df[df.fiscal_year == year].copy()
     missing = set(st.session_state.nora_selected)-set(annual.ticker)
     if missing:
@@ -265,12 +298,7 @@ def show_results(records):
     if annual[['period_start','period_end']].drop_duplicates().shape[0] > 1:
         st.warning(bi('These fiscal years cover different dates. Review each period before interpreting the ranking.',
                       '회사별 회계기간이 다릅니다. 순위를 해석하기 전에 각 회사의 시작일·종료일을 확인하세요.'))
-    with st.container(key='comparison_metrics'):
-        companies, fiscal_year, currencies = st.columns(3)
-        companies.metric(bi('Companies with data', '자료 보유 회사'),
-                         f'{annual.ticker.nunique()} / {len(st.session_state.nora_selected)}')
-        fiscal_year.metric(bi('Comparison year', '비교 연도'), str(year))
-        currencies.metric(bi('Reporting currencies', '공시 통화'), ' · '.join(sorted(annual.currency.unique())))
+    render_company_summary(annual, df, len(st.session_state.nora_selected))
     focus_products = st.session_state.pop('nora_show_products', False)
     tabs = st.tabs([
         bi('Revenue comparison', '매출 비교'),
@@ -350,12 +378,13 @@ def show_results(records):
     with tabs[6]:
         pipeline_inputs = render_pipeline(tickers, year)
     facts = financial_facts(tickers, year)
+    valuation_totals = {ticker: values['revenue'] for ticker, values in facts.items()}
     with tabs[8]:
         render_risk(tickers)
         render_financial_statements(tickers, year, facts)
-        stress_inputs = render_stress_inputs(tickers, year, totals, pipeline_inputs)
+        stress_inputs = render_stress_inputs(tickers, year, valuation_totals, pipeline_inputs)
     with tabs[7]:
-        scenarios = render_valuation(tickers, year, totals, pipeline_inputs=pipeline_inputs,
+        scenarios = render_valuation(tickers, year, valuation_totals, pipeline_inputs=pipeline_inputs,
                                      financial_facts=facts, stress_inputs=stress_inputs)
     with tabs[8]:
         render_stress_results(scenarios, year, stress_inputs=stress_inputs, pipeline_inputs=pipeline_inputs)
@@ -367,6 +396,7 @@ def render(app):
     persistent_keys=set(app.scenario_session_defaults(app.SCENARIOS['Custom project'])) | {
         'nora_selected','nora_query','nora_candidate','nora_year','product_chart_metric','product_market',
         'pipeline_indication','product_query','drug_query','drug_revenue_year','drug_revenue_market','drug_revenue_chart_metric',
+        'live_filings_source','live_sec_ticker','live_dart_query','live_dart_year',
         'rf_scenario_template','lookup_query','lookup_year','lookup_product','rf_lookup_mode',
     }
     # Case editor values live in a durable dictionary; button/editor widget
@@ -380,17 +410,24 @@ def render(app):
             st.session_state[key]=st.session_state[key]
     initialize()
     st.session_state.setdefault('rf_lang','ko')
-    style()
-    brand_header()
     st.sidebar.radio('Language / 언어',['ko','en'],format_func=lambda v:'한국어' if v=='ko' else 'English',key='rf_lang',horizontal=True)
     if 'nora_mode' not in st.session_state:
         st.session_state.nora_mode='telmisartan' if st.query_params.get('case')=='telmisartan' else 'companies'
     mode_labels={'companies':bi('Company revenue comparison','회사 매출 비교'),
+                 'live_filings':bi('Live company filings','최신 회사 공시'),
                  'drugs':bi('Drug search','의약품 검색'),
                  'forecast':bi('Product revenue scenarios','제품 매출 시나리오'),
                  'telmisartan':bi('Telmisartan case study','Telmisartan 사례 연구')}
     mode=st.sidebar.radio(bi('Workspace','작업 화면'),list(mode_labels),
                           format_func=lambda v:mode_labels[v],key='nora_mode')
+    motion = st.sidebar.toggle(
+        bi('Screen motion', '화면 모션'), value=True, key='workspace_motion',
+        help=bi('The device’s reduced-motion preference takes precedence.', '기기의 모션 감소 설정이 우선합니다.'),
+    )
+    render_shell(motion)
+    if mode=='live_filings':
+        render_live_filings([company['ticker'] for company in search_companies('')], company_formatter())
+        return
     if mode=='drugs':
         render_drug_search(load_snapshot()['records'])
         return
@@ -402,10 +439,18 @@ def render(app):
         from rf_ui import render as render_forecast
         render_forecast(app,show_language=False)
         return
-    st.markdown(f'<div class="nora-hero"><h1>{bi("Pharma company comparison","제약회사 비교")}</h1><p>{bi("Explore reported sales, growing products, pipelines and company valuation.","공시 매출과 성장 품목, 파이프라인, 기업가치를 비교하세요.")}</p></div>',unsafe_allow_html=True)
+    render_hero(bi('Pharma company comparison', '제약회사 비교'),
+                bi('Compare sales, growth, pipelines and company valuation.',
+                   '공시 매출과 성장 품목, 파이프라인, 기업가치를 비교하세요.'))
     st.subheader(bi('Choose companies to compare','비교할 회사 선택'))
     search_col, selection_col = st.columns([1, 1.45])
-    query=search_col.text_input(bi('Company name or ticker','회사명 또는 티커'),placeholder=bi('Try Pfizer, Eli Lilly, MRK…','예: 화이자, 일라이 릴리, 머크, PFE'),key='nora_query')
+    query = search_col.text_input(
+        bi('Company name or ticker', '회사명 또는 티커'),
+        placeholder=bi('Try Pfizer, Eli Lilly, MRK…', '예: 화이자, 일라이 릴리, 머크, PFE'),
+        key='nora_query',
+        help=bi('Search covers supported SEC filers. Merck means US Merck & Co. (MSD).',
+                '지원 목록의 SEC 공시 제약회사를 검색합니다. 머크는 미국 Merck & Co.(MSD)를 뜻합니다.'),
+    )
     candidates=search_companies(query)
     if query.strip():
         if candidates:
@@ -417,16 +462,23 @@ def render(app):
                 else:
                     search_col.warning(bi('Compare up to six companies at a time.', '한 번에 최대 6개 회사를 비교할 수 있습니다.'))
         else:
-            search_col.info(bi('No supported company found. Search a listed name or ticker; Korean domestic issuers are not connected yet.',
-                              '지원 목록에서 회사를 찾지 못했습니다. 회사명·티커를 확인하세요. 국내 상장 제약사의 DART 자료는 아직 연결되지 않았습니다.'))
+            search_col.info(bi('No SEC match. Look up Korean companies under Live company filings → OpenDART.',
+                              'SEC 지원 목록에서 회사를 찾지 못했습니다. 국내 상장사는 최신 회사 공시 → OpenDART에서 조회할 수 있습니다.'))
     options=list(dict.fromkeys([c['ticker'] for c in search_companies('')]+st.session_state.nora_selected))
     selection_col.multiselect(bi('Comparison companies (up to 6)','비교 대상 (최대 6개)'),options,format_func=company_formatter(),max_selections=6,key='nora_selected')
-    selection_col.button(bi('Retrieve latest SEC data','SEC 최신 자료 조회'),key='nora_refresh',
-                         type='primary',on_click=refresh_selected,disabled=not st.session_state.nora_selected)
-    st.caption(bi('Search covers the supported SEC-filing pharma registry. Merck means US Merck & Co. (MSD).',
-                  '검색은 지원 목록의 SEC 공시 제약회사를 대상으로 합니다. ‘머크’는 미국 Merck & Co.(MSD)를 뜻합니다.'))
-    records=[]
-    snapshot_tickers=[]
+    with selection_col.container(horizontal=True):
+        st.button(bi('Retrieve latest SEC data', 'SEC 최신 자료 조회'), key='nora_refresh',
+                  type='primary', on_click=refresh_selected, disabled=not st.session_state.nora_selected)
+        if st.session_state.nora_selected:
+            st.button(
+                bi('Open recent filings', '최근 제출 공시 보기'), key='nora_open_live_filings',
+                on_click=st.session_state.update,
+                kwargs={'nora_mode': 'live_filings', 'live_filings_source': 'sec',
+                        'live_sec_ticker': st.session_state.nora_selected[0]},
+            )
+    records = []
+    snapshots = {}
+    failures = {}
     for ticker in st.session_state.nora_selected:
         rows=st.session_state.nora_records.get(ticker,[])
         records.extend(dict(row,retrieved_at=st.session_state.nora_retrieved.get(ticker,'')) for row in rows)
@@ -434,16 +486,13 @@ def render(app):
             st.warning(bi(f'{ticker}: Filing metadata could not be loaded. Period-derived years and filing-index links may be used.',
                           f'{ticker}: 공시 메타데이터를 가져오지 못했습니다. 회계기간에서 산출한 연도와 공시 목록 링크가 사용될 수 있습니다.'))
         if any(r.get('source_kind')=='official_report_snapshot' for r in rows):
-            snapshot_tickers.append(ticker)
+            reported_date = st.session_state.nora_retrieved.get(ticker, '')[:10]
+            snapshots.setdefault(reported_date, []).append(ticker)
         if ticker in st.session_state.nora_errors:
             error = st.session_state.nora_errors[ticker]
             message = error if isinstance(error, str) else bi(*error)
-            fallback = bi(' Previously loaded data remains visible.', ' 기존에 불러온 자료를 표시합니다.') if rows else bi(' No data is available.', ' 표시할 자료가 없습니다.')
-            st.warning(f'{ticker}: {message}{fallback}')
-    if snapshot_tickers:
-        date=load_snapshot().get('retrieved_at','')[:10]
-        st.info(bi(f'Official report snapshot · checked {date} · '+', '.join(snapshot_tickers)+'. These saved annual figures are not a live feed.',
-                   f'공식 보고서 저장 자료 · 확인일 {date} · '+', '.join(snapshot_tickers)+'. 저장된 연간 실적이며 실시간 조회 결과가 아닙니다.'))
+            failures.setdefault(message, []).append((ticker, bool(rows)))
+    show_refresh_notices(failures, snapshots)
     show_results(records)
     with st.expander(bi('How this comparison works','비교 기준과 지원 범위')):
         st.markdown(bi('Annual consolidated revenue only. Quarterly figures and forecasts are excluded. Currencies are kept as reported. SEC refresh uses standard revenue tags; companies without usable annual tags show an explicit gap. Historical comparisons may reflect later restatements. Check the source and fiscal dates for changes in business scope.',

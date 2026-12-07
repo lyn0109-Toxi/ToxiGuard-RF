@@ -5,13 +5,13 @@ import streamlit as st
 from drug_catalog import normalize_name, sales_keys, search_drugs
 from product_revenue_ui import render as render_products
 from rf_i18n import bi
+from workspace_visuals import render_hero
 
 MAX_RESULTS = 30
 
 
 def render(company_records):
-    st.markdown(f'<div class="nora-hero"><h1>{bi("Drug search", "의약품 검색")}</h1></div>',
-                unsafe_allow_html=True)
+    render_hero(bi('Drug search', '의약품 검색'))
     query = st.text_input(
         bi('Active ingredient or brand name', '성분명 또는 제품명'),
         placeholder=bi('Examples: tirzepatide, Keytruda, Ozempic', '예: 티르제파타이드, 키트루다, 오젬픽'),
