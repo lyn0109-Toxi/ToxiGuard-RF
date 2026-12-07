@@ -11,11 +11,12 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
+from chart_theme import CHART_CONFIG, apply_chart_style
 from rf_i18n import bi
 from telmisartan_case import build_handoff, compare_strategies, load_case, sensitivity, validate_handoff
 
 VCC_URL = 'https://toxiguard-vcc-jkpjgwyuzbu5vbudizucm5.streamlit.app/'
-COLORS = ['#127F82', '#4863A0', '#D78636', '#9A64A0', '#647F43']
+COLORS = ['#087966', '#255CB1', '#A64821', '#7441A2', '#5A651C']
 FIELDS = [
     ('launch_year', 'Launch year', '출시 연도', 'year', '연도'),
     ('eligible_patients', 'Eligible patients', '대상 환자 수', 'patients', '명'),
@@ -138,10 +139,10 @@ def reported_revenue_figure(records):
                                  mode='lines+markers+text', text=[f'{amount / 100:,.2f}' for amount in rows.amount],
                                  textposition='top center', line=dict(color=COLORS[index % len(COLORS)], width=3),
                                  hovertemplate='%{x}: %{y:,.2f}<extra>%{fullData.name}</extra>'))
-    fig.update_layout(template='plotly_white', height=290, margin=dict(l=16, r=16, t=45, b=20), showlegend=True,
+    apply_chart_style(fig, height=320, hovermode='x unified')
+    fig.update_layout(showlegend=True,
                       yaxis_title=bi('KRW 100 million · reported', '억원 · 공개 실적'),
-                      xaxis=dict(title=bi('Reported year', '실적 연도'), dtick=1),
-                      legend=dict(orientation='h', y=1.2), hovermode='x unified')
+                      xaxis=dict(title=bi('Reported year', '실적 연도'), dtick=1, tickformat='d'))
     return fig
 
 
@@ -172,7 +173,8 @@ def render_evidence(case):
     else:
         figure = reported_revenue_figure(case['revenue_evidence'])
         if figure is not None:
-            st.plotly_chart(figure, width='stretch', key='tel_case_reported_revenue_chart')
+            st.plotly_chart(figure, width='stretch', key='tel_case_reported_revenue_chart',
+                            config=CHART_CONFIG, theme=None)
             st.caption(bi('Chart: reported product sales only. Rows without a disclosed amount remain blank in the evidence table.',
                           '차트에는 공개된 제품 실적만 표시합니다. 매출을 확인하지 못한 제품은 아래 표에서 빈값으로 유지합니다.'))
             st.caption(bi('The reported regional and consolidation scopes may differ by product; check the revenue scope in the table.',
@@ -234,10 +236,11 @@ def render_chart(annual, strategies, field, title):
         rows = annual.loc[annual.strategy_id == item['id']]
         fig.add_trace(go.Scatter(x=rows.year, y=rows[field] / 100, name=label(item), mode='lines+markers',
                                  line=dict(color=COLORS[index % len(COLORS)], width=3)))
-    fig.update_layout(title=title, template='plotly_white', height=360,
-                      margin=dict(l=16, r=16, t=55, b=20), legend=dict(orientation='h', y=1.12),
-                      yaxis_title=bi('KRW 100 million', '억원'), xaxis_title=bi('Year', '연도'), hovermode='x unified')
-    st.plotly_chart(fig, width='stretch')
+    apply_chart_style(fig, height=360, hovermode='x unified')
+    fig.update_layout(title=title, yaxis_title=bi('KRW 100 million', '억원'),
+                      xaxis_title=bi('Year', '연도'))
+    fig.update_xaxes(dtick=1, tickformat='d')
+    st.plotly_chart(fig, width='stretch', config=CHART_CONFIG, theme=None)
 
 
 def render_comparison(case, comparison, sensitivity_rows):

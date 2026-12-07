@@ -12,6 +12,7 @@ import plotly.graph_objects as go
 import requests
 import streamlit as st
 
+from chart_theme import CHART_CONFIG, apply_chart_style, company_color, company_marker
 from drug_catalog import sales_keys, search_drugs
 from drug_search_ui import render as render_drug_search
 from finance_analysis import render as render_valuation
@@ -20,13 +21,14 @@ from geographic_revenue_ui import render as render_geography
 from indication_revenue_ui import render as render_indications
 from issuer_risk_ui import render as render_risk, render_stress_inputs, render_stress_results
 from nora_data import build_comparison, fetch_company_revenue, search_companies
+from official_sources_ui import render as render_official_sources
 from pipeline_ui import render as render_pipeline
 from product_revenue_ui import render as render_products
 from rf_i18n import bi
 
-COLORS = ['#127F82', '#4863A0', '#D78636', '#9A64A0', '#647F43', '#AD5E62']
 DATA_PATH = Path(__file__).parent / 'data' / 'revenue_snapshot.json'
 BRAND_ICON = Path(__file__).parent / 'assets' / 'toxiguard-icon.png'
+WORKSPACE_CSS = BRAND_ICON.with_name('workspace.css')
 
 
 def load_snapshot():
@@ -50,23 +52,7 @@ def initialize():
 
 
 def style():
-    st.markdown('''<style>
-    .stApp {background:#eef4f5;color:#142d3b}
-    .block-container {max-width:1440px;padding-top:4rem;padding-bottom:3rem}
-    [data-testid="stSidebar"] {background:#f8fbfa;border-right:1px solid #dbe7e9}
-    [data-testid="stMetric"] {background:#fff;border:1px solid #dbe7e9;border-radius:16px;padding:17px;box-shadow:0 6px 20px #102f4010}
-    [data-testid="stMetricValue"] {font-size:1.8rem;color:#087a73}
-    .tg-brand {display:flex;align-items:center;gap:12px;margin-bottom:6px;font-size:1.55rem;font-weight:800;letter-spacing:-.045em}
-    .tg-brand img {width:42px;height:42px;border-radius:11px}
-    .nora-hero, .rf-hero {position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(125deg,#0b2534,#124956);border-radius:22px;padding:30px 34px;margin-bottom:16px;box-shadow:0 12px 28px #132c401a}
-    .nora-hero::before, .rf-hero::before {content:"";position:absolute;inset:-45% -10% -45% 42%;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 52% 48%,#36dab35c,transparent 45%),repeating-radial-gradient(ellipse at center,#9dfff322 0 1px,transparent 2px 24px);transform:rotate(-12deg);animation:tg-drift 4s ease-out both}
-    @keyframes tg-drift {from {transform:translate(0,0) rotate(-12deg)} to {transform:translate(-7%,5%) rotate(0deg)}}
-    @media(prefers-reduced-motion:reduce) {.nora-hero::before,.rf-hero::before {animation:none}}
-    .nora-hero h1 {font-size:2.25rem;line-height:1.25;color:white;margin:8px 0 10px;word-break:keep-all;overflow-wrap:break-word}
-    .nora-hero p {color:#D2E1E8;margin:0;max-width:780px;font-size:1.04rem}
-    button[data-baseweb="tab"] {font-size:1rem;padding:12px 18px}
-    @media(max-width:700px) {.block-container{padding-top:4.5rem}.nora-hero{padding:20px}.nora-hero h1{font-size:1.65rem}}
-    </style>''', unsafe_allow_html=True)
+    st.html(WORKSPACE_CSS)
 
 
 def brand_header():
@@ -143,13 +129,72 @@ def refresh_selected():
                       state='error' if failed else 'complete', expanded=False)
 
 
-def chart(fig, y_label):
-    fig.update_layout(template='plotly_white', height=390, paper_bgcolor='rgba(0,0,0,0)',
-                      margin=dict(l=10,r=15,t=35,b=35),
-                      font=dict(family='Arial, Noto Sans KR, sans-serif',size=13,color='#183044'),
-                      legend=dict(orientation='h',y=1.15), yaxis_title=y_label,
-                      hovermode='closest')
-    st.plotly_chart(fig, width='stretch')
+def revenue_rank(rows, currency):
+    rows = rows.sort_values('revenue')
+    fig = go.Figure(go.Bar(
+        x=rows.revenue_billions, y=rows.ticker, orientation='h',
+        marker_color=[company_color(ticker) for ticker in rows.ticker],
+        texttemplate='%{x:,.2f}', textposition='auto',
+        customdata=[
+            [company_label(row.ticker), row.fiscal_year, row.period_start, row.period_end]
+            for row in rows.itertuples()
+        ],
+        hovertemplate=(
+            f'<b>%{{customdata[0]}}</b><br>FY %{{customdata[1]}} · %{{x:,.3f}} {currency}'
+            + bi(' billion', ' 십억')
+            + '<br>%{customdata[2]} – %{customdata[3]}<extra></extra>'
+        ),
+    ))
+    apply_chart_style(fig, height=max(250, 120 + len(rows) * 44))
+    fig.update_layout(
+        title=bi(f'Reported revenue · {currency} billion', f'공시 매출 · {currency} 십억'),
+        showlegend=False, bargap=0.38,
+    )
+    fig.update_xaxes(rangemode='tozero', tickformat=',.3~f')
+    fig.update_yaxes(showgrid=False)
+    st.plotly_chart(fig, width='stretch', config=CHART_CONFIG, theme=None)
+
+
+def revenue_history(history):
+    metrics = {'revenue_billions': bi('Reported revenue', '공시 매출'),
+               'yoy_pct': bi('Year-over-year growth', '전년 대비 성장률')}
+    metric = st.radio(bi('Trend metric', '추이 지표'), list(metrics), horizontal=True,
+                      format_func=metrics.__getitem__, key='nora_history_metric')
+    if history[metric].isna().all():
+        st.info(bi('No comparable prior period is available.', '성장률을 계산할 비교 회계기간이 없습니다.'))
+        return
+    # Percentage growth can share one axis. Amounts must stay in their reporting currency.
+    groups = history.groupby('currency', sort=True) if metric == 'revenue_billions' else [('', history)]
+    for currency, group in groups:
+        unit = bi(f'{currency} billion', f'{currency} 십억') if currency else '%'
+        fig = go.Figure()
+        for ticker, rows in group.groupby('ticker', sort=True):
+            if rows[metric].isna().all():
+                continue
+            years, values, details = [], [], []
+            for row in rows.sort_values('period_end').itertuples():
+                fiscal_year = int(row.fiscal_year)
+                if years and fiscal_year != years[-1] + 1:
+                    years.append(None)
+                    values.append(None)
+                    details.append([None, None, None])
+                years.append(fiscal_year)
+                values.append(getattr(row, metric))
+                details.append([company_label(ticker), row.period_start, row.period_end])
+            color = company_color(ticker)
+            fig.add_trace(go.Scatter(
+                x=years, y=values, customdata=details, name=ticker, mode='lines+markers',
+                connectgaps=False, line=dict(color=color, width=3),
+                marker=dict(color=color, size=9, symbol=company_marker(ticker)),
+                hovertemplate=f'<b>%{{customdata[0]}}</b><br>FY %{{x}} · %{{y:,.2f}} {unit}'
+                              '<br>%{customdata[1]} – %{customdata[2]}<extra></extra>',
+            ))
+        apply_chart_style(fig, height=358)
+        fig.update_layout(title_text=unit if currency else None, yaxis_title=metrics[metric],
+                          xaxis_title=bi('Fiscal year', '회계연도'))
+        fig.update_xaxes(dtick=1, tickformat='d', showgrid=False)
+        fig.update_yaxes(ticksuffix='%' if not currency else '')
+        st.plotly_chart(fig, width='stretch', config=CHART_CONFIG, theme=None)
 
 
 def export_table(df):
@@ -220,10 +265,12 @@ def show_results(records):
     if annual[['period_start','period_end']].drop_duplicates().shape[0] > 1:
         st.warning(bi('These fiscal years cover different dates. Review each period before interpreting the ranking.',
                       '회사별 회계기간이 다릅니다. 순위를 해석하기 전에 각 회사의 시작일·종료일을 확인하세요.'))
-    cols=st.columns(3)
-    cols[0].metric(bi('Companies with data','자료가 있는 회사'),f'{annual.ticker.nunique()} / {len(st.session_state.nora_selected)}')
-    cols[1].metric(bi('Comparison year','비교 연도'),str(year))
-    cols[2].metric(bi('Reporting currencies','공시 통화'),' · '.join(sorted(annual.currency.unique())))
+    with st.container(key='comparison_metrics'):
+        companies, fiscal_year, currencies = st.columns(3)
+        companies.metric(bi('Companies with data', '자료 보유 회사'),
+                         f'{annual.ticker.nunique()} / {len(st.session_state.nora_selected)}')
+        fiscal_year.metric(bi('Comparison year', '비교 연도'), str(year))
+        currencies.metric(bi('Reporting currencies', '공시 통화'), ' · '.join(sorted(annual.currency.unique())))
     focus_products = st.session_state.pop('nora_show_products', False)
     tabs = st.tabs([
         bi('Revenue comparison', '매출 비교'),
@@ -242,13 +289,7 @@ def show_results(records):
             st.info(bi('Currencies are shown separately. No exchange-rate conversion or cross-currency ranking is applied.',
                        '통화별로 나누어 표시합니다. 환율 환산이나 서로 다른 통화 간 순위는 적용하지 않습니다.'))
         for currency, group in annual.groupby('currency',sort=True):
-            group=group.sort_values('revenue')
-            custom=[[int(r.fiscal_year),r.period_start,r.period_end] for r in group.itertuples()]
-            fig=go.Figure(go.Bar(x=group.revenue/1e9,y=[company_label(t) for t in group.ticker],orientation='h',
-                                marker_color=COLORS[0],text=[f'{v/1e9:,.2f}' for v in group.revenue],textposition='auto',
-                                customdata=custom,hovertemplate='%{y}<br>%{x:,.3f} '+currency+bi(' billion',' 십억')+'<br>%{customdata[1]} → %{customdata[2]}<extra></extra>'))
-            fig.update_layout(title=currency, xaxis_title=bi('Revenue (billion)','매출 (십억 단위)'))
-            chart(fig,'')
+            revenue_rank(group, currency)
         view=annual[['ticker','fiscal_year','period_end','currency','revenue','yoy_pct','cagr_pct',
                      'cagr_start_year','source_url','cagr_start_source_url']].copy()
         view['revenue']=view.revenue/1e9
@@ -268,16 +309,9 @@ def show_results(records):
     with tabs[1]:
         st.subheader(bi('Revenue over time','연도별 매출 변화'))
         history=df[df.fiscal_year.between(year-4,year)]
-        for currency,group in history.groupby('currency',sort=True):
-            fig=go.Figure()
-            for i,(ticker,rows) in enumerate(group.groupby('ticker',sort=False)):
-                rows=rows.sort_values('period_end')
-                fig.add_trace(go.Scatter(x=rows.period_end,y=rows.revenue/1e9,mode='lines+markers',name=company_label(ticker),
-                                         line=dict(color=COLORS[i%len(COLORS)],width=3),marker_size=8,
-                                         hovertemplate='%{x}<br>%{y:,.3f} '+currency+bi(' billion',' 십억')+'<extra>%{fullData.name}</extra>'))
-            chart(fig,bi(f'{currency} billion',f'{currency} 십억'))
-        st.caption(bi('The horizontal axis is the actual annual period end date. Up to five fiscal years are shown where available.',
-                      '가로축은 실제 회계기간 종료일입니다. 자료가 있는 경우 최대 5개 회계연도를 표시합니다.'))
+        revenue_history(history)
+        st.caption(bi('Up to five fiscal years are shown. Point details include the actual reported period dates.',
+                      '최대 5개 회계연도를 표시합니다. 각 점에서 실제 공시 회계기간을 확인할 수 있습니다.'))
     with tabs[2]:
         st.subheader(bi('Trace every number to its source','숫자마다 원문 확인'))
         st.caption(bi('Downloaded revenue is in original currency units. Source dates, periods and links travel with the data.',
@@ -291,6 +325,7 @@ def show_results(records):
             st.markdown(f"**{company_label(ticker)}** · {row.period_start} → {row.period_end}")
             st.link_button(bi('Open original report','원문 보고서 열기'),str(row.source_url))
             st.caption(bi('Retrieved: ','자료 확인: ')+st.session_state.nora_retrieved.get(ticker,'—'))
+        render_official_sources(st.session_state.nora_selected)
     tickers = st.session_state.nora_selected
     totals = {
         row['ticker']: row['revenue'] / 1e9
@@ -369,25 +404,27 @@ def render(app):
         return
     st.markdown(f'<div class="nora-hero"><h1>{bi("Pharma company comparison","제약회사 비교")}</h1><p>{bi("Explore reported sales, growing products, pipelines and company valuation.","공시 매출과 성장 품목, 파이프라인, 기업가치를 비교하세요.")}</p></div>',unsafe_allow_html=True)
     st.subheader(bi('Choose companies to compare','비교할 회사 선택'))
-    query=st.text_input(bi('Company name or ticker','회사명 또는 티커'),placeholder=bi('Try Pfizer, Eli Lilly, MRK…','예: 화이자, 일라이 릴리, 머크, PFE'),key='nora_query')
+    search_col, selection_col = st.columns([1, 1.45])
+    query=search_col.text_input(bi('Company name or ticker','회사명 또는 티커'),placeholder=bi('Try Pfizer, Eli Lilly, MRK…','예: 화이자, 일라이 릴리, 머크, PFE'),key='nora_query')
     candidates=search_companies(query)
     if query.strip():
         if candidates:
-            choice=st.selectbox(bi('Search results','검색 결과'),[c['ticker'] for c in candidates],format_func=company_formatter(),key='nora_candidate')
-            if st.button(bi('Add to comparison','비교 대상에 추가'),key='nora_add',disabled=choice in st.session_state.nora_selected):
+            choice=search_col.selectbox(bi('Search results','검색 결과'),[c['ticker'] for c in candidates],format_func=company_formatter(),key='nora_candidate')
+            if search_col.button(bi('Add to comparison','비교 대상에 추가'),key='nora_add',disabled=choice in st.session_state.nora_selected):
                 if len(st.session_state.nora_selected)<6:
                     st.session_state.nora_selected=st.session_state.nora_selected+[choice]
                     st.rerun()
                 else:
-                    st.warning(bi('Compare up to six companies at a time.', '한 번에 최대 6개 회사를 비교할 수 있습니다.'))
+                    search_col.warning(bi('Compare up to six companies at a time.', '한 번에 최대 6개 회사를 비교할 수 있습니다.'))
         else:
-            st.info(bi('No supported company found. Search a listed name or ticker; Korean domestic issuers are not connected yet.',
-                       '지원 목록에서 회사를 찾지 못했습니다. 회사명·티커를 확인하세요. 국내 상장 제약사의 DART 자료는 아직 연결되지 않았습니다.'))
+            search_col.info(bi('No supported company found. Search a listed name or ticker; Korean domestic issuers are not connected yet.',
+                              '지원 목록에서 회사를 찾지 못했습니다. 회사명·티커를 확인하세요. 국내 상장 제약사의 DART 자료는 아직 연결되지 않았습니다.'))
     options=list(dict.fromkeys([c['ticker'] for c in search_companies('')]+st.session_state.nora_selected))
-    st.multiselect(bi('Comparison companies (up to 6)','비교 대상 (최대 6개)'),options,format_func=company_formatter(),max_selections=6,key='nora_selected')
+    selection_col.multiselect(bi('Comparison companies (up to 6)','비교 대상 (최대 6개)'),options,format_func=company_formatter(),max_selections=6,key='nora_selected')
+    selection_col.button(bi('Retrieve latest SEC data','SEC 최신 자료 조회'),key='nora_refresh',
+                         type='primary',on_click=refresh_selected,disabled=not st.session_state.nora_selected)
     st.caption(bi('Search covers the supported SEC-filing pharma registry. Merck means US Merck & Co. (MSD).',
                   '검색은 지원 목록의 SEC 공시 제약회사를 대상으로 합니다. ‘머크’는 미국 Merck & Co.(MSD)를 뜻합니다.'))
-    st.button(bi('Retrieve latest SEC data','SEC 최신 자료 조회'),key='nora_refresh',type='primary',on_click=refresh_selected,disabled=not st.session_state.nora_selected)
     records=[]
     snapshot_tickers=[]
     for ticker in st.session_state.nora_selected:

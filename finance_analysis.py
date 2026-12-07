@@ -3,13 +3,19 @@
 from math import isfinite
 
 import pandas as pd
-import plotly.express as px
+import plotly.graph_objects as go
 import streamlit as st
 
+from chart_theme import CHART_CONFIG, SCENARIO_COLORS, apply_chart_style, company_color
 from rf_i18n import bi
 
 FORECAST_YEARS = 5
 PIPELINE_RAMP_YEARS = 3
+SCENARIO_MARKS = {
+    'downside': ('dot', 'triangle-down'),
+    'base': ('solid', 'circle'),
+    'upside': ('dash', 'triangle-up'),
+}
 
 
 def _discount_cash_flows(cash_flows, wacc, terminal_growth):
@@ -106,6 +112,41 @@ def rate_input(container, label, key, default, lower, upper):
     return (default if value is None else value) / 100
 
 
+def _scenario_names():
+    return {
+        'downside': bi('Downside', '하방'),
+        'base': bi('Base', '기준'),
+        'upside': bi('Upside', '상방'),
+    }
+
+
+def _valuation_range(rows):
+    scenarios = _scenario_names()
+    tickers = [row['ticker'] for row in rows]
+    bounds = go.Scatter(
+        x=[value for row in rows for value in (row['downside'], row['upside'], None)],
+        y=[value for ticker in tickers for value in (ticker, ticker, None)],
+        mode='lines', line_color='#a0b3c0', line_width=4,
+        showlegend=False, hoverinfo='skip',
+    )
+    fig = go.Figure(bounds)
+    for scenario, name in scenarios.items():
+        fig.add_scatter(
+            x=[row[scenario] for row in rows], y=tickers,
+            mode='markers', name=name,
+            marker=dict(
+                color=SCENARIO_COLORS[scenario], symbol=SCENARIO_MARKS[scenario][1],
+                size=12, line=dict(color='white', width=1),
+            ),
+            hovertemplate='%{y} · %{fullData.name}<br>%{x:,.2f} '
+                          + bi('USD bn', '십억 달러') + '<extra></extra>',
+        )
+    apply_chart_style(fig, height=200 + 38 * len(tickers))
+    fig.update_xaxes(title=bi('Enterprise value (USD bn)', '기업가치 (십억 달러)'), rangemode='tozero')
+    fig.update_yaxes(categoryorder='array', categoryarray=tickers[::-1])
+    st.plotly_chart(fig, width='stretch', config=CHART_CONFIG)
+
+
 def _valuation_table(rows):
     labels = {
         'ticker': bi('Company', '회사'),
@@ -125,19 +166,42 @@ def _valuation_table(rows):
     for field in ('terminal_share', 'downside_loss'):
         number_config[labels[field]] = st.column_config.NumberColumn(format='%.1f%%')
     st.caption(bi('Scenario enterprise value in USD billions', '시나리오별 기업가치 · 십억 달러'))
+    _valuation_range(rows)
     st.dataframe(pd.DataFrame(rows).rename(columns=labels), hide_index=True, width='stretch',
                  column_config=number_config)
+
+
+def _trajectory(frame, metric, metric_label, scenarios):
+    fig = go.Figure()
+    for ticker, company in frame.groupby('ticker', sort=False):
+        color = company_color(ticker)
+        for scenario in ('base', 'downside', 'upside'):
+            rows = company[company['scenario'] == scenario].sort_values('fiscal_year')
+            dash, mark = SCENARIO_MARKS[scenario]
+            fig.add_scatter(
+                x=rows['fiscal_year'], y=rows[metric], mode='lines+markers', name=ticker,
+                legendgroup=ticker, showlegend=scenario == 'base',
+                line=dict(color=color, dash=dash, width=3 if scenario == 'base' else 2),
+                marker=dict(symbol=mark, size=8),
+                hovertemplate=(f'{ticker} · {scenarios[scenario]}<br>'
+                               + '%{x:.0f} · %{y:,.2f} ' + bi('USD bn', '십억 달러') + '<extra></extra>'),
+            )
+    apply_chart_style(fig, height=370)
+    fig.update_layout(legend_groupclick='togglegroup')
+    fig.update_xaxes(title=bi('Forecast fiscal year', '예측 회계연도'),
+                     tickmode='array', tickvals=sorted(frame['fiscal_year'].unique()))
+    fig.update_yaxes(title=metric_label, rangemode='tozero')
+    st.caption(bi(
+        'Solid circles show the base case, dotted downward triangles show downside, and dashed upward triangles show upside. Select a company in the legend to toggle its three scenarios.',
+        '기준은 실선과 원, 하방은 점선과 아래쪽 삼각형, 상방은 파선과 위쪽 삼각형으로 표시합니다. 범례에서 회사를 선택하면 해당 회사의 세 시나리오를 켜거나 끌 수 있습니다.',
+    ))
+    st.plotly_chart(fig, width='stretch', config=CHART_CONFIG)
 
 
 def _annual_view(annual_rows, year):
     st.subheader(bi('Annual scenario forecasts', '시나리오별 연간 전망'))
     frame = pd.DataFrame(row for row in annual_rows if row['scenario'] != 'stress')
-    scenarios = {
-        'downside': bi('Downside', '하방'),
-        'base': bi('Base', '기준'),
-        'upside': bi('Upside', '상방'),
-    }
-    frame['scenario'] = frame['scenario'].map(scenarios)
+    scenarios = _scenario_names()
     metrics = {'revenue': bi('Sales', '매출'), 'fcff': bi('FCFF', '기업 잉여현금흐름')}
     metric = st.radio(bi('Chart metric', '그래프 지표'), list(metrics), horizontal=True,
                       format_func=metrics.__getitem__, key='valuation_chart_metric')
@@ -152,11 +216,8 @@ def _annual_view(annual_rows, year):
         'discounted_fcff': bi('Discounted FCFF (USD bn)', 'FCFF 현재가치 (십억 달러)'),
         'discounted_terminal_value': bi('Discounted terminal value (USD bn)', '계속가치 현재가치 (십억 달러)'),
     }
-    fig = px.line(frame, x='fiscal_year', y=metric, color='ticker', line_dash='scenario', markers=True,
-                  labels=labels, category_orders={'scenario': list(scenarios.values())})
-    fig.update_xaxes(dtick=1)
-    fig.update_layout(height=370, legend_orientation='h', margin=dict(l=8, r=12, t=12, b=12))
-    st.plotly_chart(fig, width='stretch')
+    _trajectory(frame, metric, labels[metric], scenarios)
+    frame['scenario'] = frame['scenario'].map(scenarios)
     st.dataframe(frame[list(labels)].rename(columns=labels), hide_index=True, width='stretch',
                  column_config={
                      labels[field]: st.column_config.NumberColumn(format='%.1f%%' if field == 'revenue_growth' else '%.2f')

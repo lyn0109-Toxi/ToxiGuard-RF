@@ -4,22 +4,20 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 from dataclasses import asdict
+from chart_theme import CHART_CONFIG, apply_chart_style
 from rf_i18n import tr, bi
 
-COLORS=['#137C83','#E99A4A','#263B60']
+COLORS=['#087966','#A64821','#255CB1']
 def table(df):
     return df.map(lambda v: tr(v) if isinstance(v,str) else v).rename(columns=tr)
 def chart(fig, currency):
-    fig.update_layout(template='plotly_white',height=390,margin=dict(l=16,r=16,t=30,b=30),font=dict(family='Arial, Noto Sans KR, sans-serif',size=14),legend=dict(orientation='h',y=1.14),yaxis_title=bi(f'{currency} million',f'{currency} 백만'),xaxis_title=None,hovermode='x unified')
-    st.plotly_chart(fig,width='stretch')
+    apply_chart_style(fig, height=365, hovermode='x unified')
+    fig.update_layout(yaxis_title=bi(f'{currency} million',f'{currency} 백만'))
+    st.plotly_chart(fig, width='stretch', config=CHART_CONFIG, theme=None)
 
 def render(app, show_language=True):
     if show_language:
         st.sidebar.radio('Language / 언어',['en','ko'],format_func=lambda x:'English' if x=='en' else '한국어',key='rf_lang',horizontal=True)
-    st.markdown('''<style>
-    .rf-hero h1{font-size:2rem;margin:5px 0;color:white}.rf-hero p{color:#cddce4;margin:0}
-    @media(max-width:700px){.rf-hero{padding:18px}.rf-hero h1{font-size:1.5rem}}
-    </style>''',unsafe_allow_html=True)
     st.markdown(f'<div class="rf-hero"><h1>{bi("Product revenue scenarios","제품 매출 시나리오")}</h1><p>{bi("Compare commercial pathways and identify the evidence needed for your next decision.","사업 시나리오를 비교하고 다음 의사결정에 필요한 근거를 확인합니다.")}</p></div>',unsafe_allow_html=True)
     x,p,matched=app.sidebar_inputs()
     if x.revenue_scope=='Company total':

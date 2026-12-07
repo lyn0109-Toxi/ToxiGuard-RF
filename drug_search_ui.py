@@ -10,7 +10,8 @@ MAX_RESULTS = 30
 
 
 def render(company_records):
-    st.header(bi('Drug search', '의약품 검색'))
+    st.markdown(f'<div class="nora-hero"><h1>{bi("Drug search", "의약품 검색")}</h1></div>',
+                unsafe_allow_html=True)
     query = st.text_input(
         bi('Active ingredient or brand name', '성분명 또는 제품명'),
         placeholder=bi('Examples: tirzepatide, Keytruda, Ozempic', '예: 티르제파타이드, 키트루다, 오젬픽'),

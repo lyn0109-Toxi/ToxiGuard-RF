@@ -1,8 +1,10 @@
 """Bilingual, filing-linked comparison of company-specific risk drivers."""
 
 import pandas as pd
+import plotly.graph_objects as go
 import streamlit as st
 
+from chart_theme import CHART_CONFIG, SCENARIO_COLORS, apply_chart_style
 from rf_i18n import bi
 from product_revenue_ui import product_comparison
 
@@ -123,7 +125,8 @@ def render(tickers):
             **{label: bi(*company[driver]) for driver, label in rows.items()},
             bi('Filing', '공시'): f"[{bi('2025 Form 10-K', '2025년 10-K')}]({company['filing']})",
         }
-    st.table(pd.DataFrame(columns), border='horizontal')
+    with st.container(key='issuer_risk_comparison'):
+        st.table(pd.DataFrame(columns), border='horizontal')
     st.caption(bi(
         'Selected review topics. See Item 1A for disclosed risks and Item 7 for operating and financial context in the 2025 filings.',
         '2025년 10-K의 Item 1A에서 공시 리스크를, Item 7에서 사업 및 재무 실적을 확인할 수 있습니다.',
@@ -222,6 +225,53 @@ def render_stress_inputs(tickers, year, company_totals, pipeline_inputs):
     return inputs
 
 
+def _cash_flow_chart(stress):
+    st.subheader(bi('FCFF and principal by year', '연도별 FCFF와 원금 상환액'))
+    companies = stress['ticker'].drop_duplicates().tolist()
+    ticker = companies[0]
+    if len(companies) > 1:
+        ticker = st.selectbox(bi('Company', '회사'), companies, key='risk_cash_flow_company')
+    rows = stress[stress['ticker'] == ticker]
+    fig = go.Figure()
+    unit = bi('USD bn', '십억 달러')
+    hover = '%{x:.0f} · %{fullData.name}<br>%{y:,.2f} ' + unit + '<extra></extra>'
+    series = [
+        ('base_fcff', bi('Base FCFF', '기준 FCFF'), SCENARIO_COLORS['base'], 'solid', 'circle'),
+        ('fcff', bi('Stress FCFF', '스트레스 FCFF'), SCENARIO_COLORS['stress'], 'dash', 'diamond'),
+    ]
+    if rows['debt_due'].gt(0).any():
+        series.append(('debt_due', bi('Principal due', '원금 상환액'), '#665292', 'dot', 'square'))
+
+    for column, name, color, dash, symbol in series:
+        values = rows[column].where(rows[column].gt(0)) if column == 'debt_due' else rows[column]
+        fig.add_scatter(
+            x=rows['fiscal_year'], y=values, mode='lines+markers', name=name,
+            line=dict(color=color, dash=dash, width=3),
+            marker=dict(symbol=symbol, size=8),
+            hovertemplate=hover,
+        )
+
+    alerts = rows[rows['principal_shortfall'] | rows['fcff_decline']]
+    if not alerts.empty:
+        fig.add_scatter(
+            x=alerts['fiscal_year'], y=alerts['fcff'],
+            mode='markers', name=bi('Review threshold reached', '검토 기준 도달'),
+            marker=dict(color='#a62924', symbol='x', size=15, line=dict(color='white', width=1)),
+            hovertemplate='%{x:.0f} · %{fullData.name}<br>'
+                          + bi('Stress FCFF', '스트레스 FCFF') + ' %{y:,.2f} ' + unit + '<extra></extra>',
+        )
+        st.caption(bi(
+            'An × marks a year when stress FCFF falls short of principal or is more than 20% below base FCFF.',
+            '× 표시는 스트레스 FCFF가 원금 상환액보다 적거나 기준 FCFF보다 20% 넘게 감소한 연도입니다.',
+        ))
+
+    apply_chart_style(fig, height=320, hovermode='x unified')
+    fig.update_xaxes(title=bi('Forecast fiscal year', '예측 회계연도'),
+                     tickmode='array', tickvals=rows['fiscal_year'])
+    fig.update_yaxes(title=unit, rangemode='tozero', zeroline=True)
+    st.plotly_chart(fig, width='stretch', config=CHART_CONFIG)
+
+
 def render_stress_results(results, year, *, stress_inputs=None, pipeline_inputs=None):
     """Compare annual combined stress with the corresponding base forecast."""
     results = results or []
@@ -251,6 +301,8 @@ def render_stress_results(results, year, *, stress_inputs=None, pipeline_inputs=
         base['pipeline_revenue'] - adverse for base, adverse in zip(matched, stress['pipeline_revenue'])
     ]
     stress['cash_after_principal'] = stress['fcff'] - stress['debt_due']
+    stress['principal_shortfall'] = stress['debt_coverage'].lt(1)
+    stress['fcff_decline'] = stress['base_fcff'].gt(0) & stress['fcff'].lt(stress['base_fcff'] * 0.8)
     summary = stress.drop_duplicates('ticker').assign(
         ev_change=lambda frame: frame['enterprise_value'] - frame['base_ev'],
         ev_change_pct=lambda frame: (frame['ev_change'] / frame['base_ev'].where(frame['base_ev'].gt(0))) * 100,
@@ -293,7 +345,7 @@ def render_stress_results(results, year, *, stress_inputs=None, pipeline_inputs=
                     f'{ticker} · The stress launch in FY{launch_year} falls after the FY{horizon} forecast horizon.',
                     f'{ticker} · 스트레스 시나리오의 {launch_year}년 출시는 {horizon}년까지의 예측 기간 이후입니다.',
                 ))
-        shortfalls = rows[rows['debt_coverage'] < 1]
+        shortfalls = rows[rows['principal_shortfall']]
         if not shortfalls.empty:
             first = shortfalls.iloc[0]
             first_year = int(first['fiscal_year'])
@@ -307,7 +359,7 @@ def render_stress_results(results, year, *, stress_inputs=None, pipeline_inputs=
         if (rows['debt_due'] == 0).all():
             st.caption(bi(f'{ticker} · Enter a positive annual principal to test coverage.',
                           f'{ticker} · 커버리지를 보려면 연간 원금 상환액에 양수를 입력하세요.'))
-        annual_hits = rows[rows['base_fcff'].gt(0) & rows['fcff'].lt(rows['base_fcff'] * 0.8)]
+        annual_hits = rows[rows['fcff_decline']]
         if not annual_hits.empty:
             first = annual_hits.iloc[0]
             first_year = int(first['fiscal_year'])
@@ -319,6 +371,7 @@ def render_stress_results(results, year, *, stress_inputs=None, pipeline_inputs=
                 '아래 표에서 독점권·약가·출시 지연 중 매출 영향이 가장 큰 항목을 확인하세요.',
             ))
 
+    _cash_flow_chart(stress)
     annual_labels = {
         'ticker': bi('Company', '회사'),
         'fiscal_year': bi('Year', '연도'),

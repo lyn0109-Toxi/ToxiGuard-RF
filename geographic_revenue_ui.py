@@ -3,9 +3,10 @@ import json
 from pathlib import Path
 
 import pandas as pd
-import plotly.express as px
+import plotly.graph_objects as go
 import streamlit as st
 
+from chart_theme import CHART_CONFIG, apply_chart_style, company_color, company_marker
 from rf_i18n import bi
 
 SNAPSHOT = Path(__file__).parent / 'data' / 'geographic_revenue_snapshot.json'
@@ -20,6 +21,42 @@ def reported_markets(company):
             'name_ko': '미국 외 전체', 'kind': 'region',
         },
     ]
+
+
+def _history_chart(frame, selected_year):
+    years = list(range(int(frame['fiscal_year'].min()), int(frame['fiscal_year'].max()) + 1))
+    unit = bi('USD billion', '십억 달러')
+    change_label = bi('YoY change', '전년 대비 증감액')
+    growth_label = bi('YoY growth', '전년 대비 성장률')
+    fig = go.Figure()
+    for ticker, company in frame.groupby('company', sort=False):
+        values = company.set_index('fiscal_year').reindex(years)
+        notes = []
+        for row in values.itertuples():
+            note = ''
+            if pd.notna(row.change_usd_bn):
+                note += f'<br>{change_label} · {row.change_usd_bn:+,.3f} {unit}'
+            if pd.notna(row.yoy_pct):
+                note += f'<br>{growth_label} · {row.yoy_pct:+,.1f}%'
+            notes.append(note)
+        color = company_color(ticker)
+        fig.add_scatter(
+            x=years, y=values['revenue_usd_bn'], name=ticker, mode='lines+markers', connectgaps=False,
+            line=dict(color=color, width=2.5),
+            marker=dict(
+                color=color, symbol=company_marker(ticker), line=dict(color='white', width=1),
+                size=[12 if year == selected_year else 8 for year in years],
+            ),
+            customdata=notes,
+            hovertemplate=f'<b>{ticker}</b> · %{{x}}<br>%{{y:,.3f}} {unit}%{{customdata}}<extra></extra>',
+        )
+    apply_chart_style(fig, height=330)
+    fig.update_xaxes(
+        title_text=bi('Fiscal year', '회계연도'), tickmode='array', tickvals=years, tickformat='d',
+        range=[years[0] - 0.15, years[-1] + 0.15], showgrid=False,
+    )
+    fig.update_yaxes(title_text=unit, tickformat=',~g', nticks=5, rangemode='tozero', zeroline=True)
+    return fig
 
 
 def render(tickers, year):
@@ -78,12 +115,7 @@ def render(tickers, year):
         return
 
     frame = pd.DataFrame(history).sort_values(['fiscal_year', 'company'])
-    fig = px.line(frame, x='fiscal_year', y='revenue_usd_bn', color='company', markers=True,
-                  labels={'fiscal_year': bi('Fiscal year', '회계연도'), 'revenue_usd_bn': bi('USD billion', '십억 달러'),
-                          'company': bi('Company', '회사')})
-    fig.update_xaxes(dtick=1)
-    fig.update_layout(height=275, margin=dict(t=15, b=20), legend_orientation='h')
-    st.plotly_chart(fig, width='stretch')
+    st.plotly_chart(_history_chart(frame, year), width='stretch', config=CHART_CONFIG)
     if current:
         fields = {
             'company': bi('Company', '회사'), 'revenue_usd_bn': bi('Revenue (USD bn)', '매출 (십억 달러)'),

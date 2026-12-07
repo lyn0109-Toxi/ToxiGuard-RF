@@ -1,11 +1,13 @@
 """Compare selected, reported product lines in a common currency."""
 import json
 from pathlib import Path
+from textwrap import wrap
 
 import pandas as pd
-import plotly.express as px
+import plotly.graph_objects as go
 import streamlit as st
 
+from chart_theme import CHART_CONFIG, apply_chart_style, company_color
 from financial_statements_ui import SNAPSHOT as FINANCIAL_SNAPSHOT
 from geographic_revenue_ui import SNAPSHOT as GEOGRAPHIC_SNAPSHOT, reported_markets
 from rf_i18n import bi
@@ -106,6 +108,55 @@ def product_comparison(tickers, year, company_totals, market='world'):
     return sorted(records, key=lambda row: (-row['revenue'], row['ticker'], row['product']))
 
 
+def _ranking_chart(plot, metric, metric_label):
+    unit, precision, suffix = {
+        'revenue': (bi('USD billions', '십억 달러'), ',.3f', ''),
+        'change': (bi('USD billions', '십억 달러'), '+,.3f', ''),
+        'growth': ('%', '+,.1f', '%'),
+        'cagr': ('%', '+,.1f', '%'),
+        'growth_contribution': (bi('Percentage points', '퍼센트포인트'), '+,.2f', bi(' pp', '%p')),
+    }[metric]
+    hover_unit = f' {unit}' if not suffix else ''
+    fig = go.Figure()
+    for ticker, rows in plot.groupby('ticker', sort=False):
+        notes = [''] * len(rows)
+        if metric == 'cagr':
+            period_label = bi('CAGR period', 'CAGR 기간')
+            notes = [f'<br>{period_label} · {period}' for period in rows['cagr_period']]
+        elif metric == 'growth_contribution':
+            change_label = bi('Product change', '품목 매출 증감')
+            company_label = bi('Company change', '회사 매출 증감')
+            dollars = bi('USD bn', '십억 달러')
+            notes = [
+                f'<br>{change_label} {product:+,.3f} {dollars}'
+                f'<br>{company_label} {company:+,.3f} {dollars}'
+                for product, company in zip(rows['change'], rows['company_change'])
+            ]
+        fig.add_bar(
+            x=rows[metric], y=rows['label'], orientation='h', name=ticker,
+            marker_color=company_color(ticker),
+            text=[f'{value:{precision}}{suffix}' for value in rows[metric]],
+            textposition='outside', textfont_size=11, cliponaxis=False, customdata=notes,
+            hovertemplate=f'<b>%{{y}}</b><br>{metric_label} · %{{text}}{hover_unit}%{{customdata}}<extra></extra>',
+        )
+    display_labels = plot['label'].tolist()
+    low = min(0, plot[metric].min())
+    high = max(0, plot[metric].max())
+    padding = (high - low or 1) * 0.25
+    apply_chart_style(fig, height=max(280, 32 * len(plot) + 75))
+    fig.update_layout(showlegend=False, barmode='overlay', bargap=0.29)
+    fig.update_yaxes(
+        categoryorder='array', categoryarray=display_labels, autorange='reversed',
+        tickmode='array', tickvals=display_labels, ticktext=['<br>'.join(wrap(label, 23)) for label in display_labels],
+        title_text=None, automargin=True, showgrid=False, tickfont_size=11,
+    )
+    fig.update_xaxes(
+        title_text=unit, range=[low - padding if low < 0 else 0, high + padding],
+        ticksuffix=suffix, tickformat=',~g', nticks=5, showgrid=True, zeroline=True, zerolinewidth=1.5,
+    )
+    return fig
+
+
 def render(tickers, year, company_totals, *, product_keys=None, key_prefix='product'):
     st.subheader(bi('Major product revenue and growth', '주요 품목 매출과 성장성'))
     markets = {
@@ -158,26 +209,15 @@ def render(tickers, year, company_totals, *, product_keys=None, key_prefix='prod
     }
     metric = st.radio(bi('Chart metric', '그래프 지표'), list(metrics), horizontal=True,
                       format_func=metrics.__getitem__, key=f'{key_prefix}_chart_metric')
-    plot = frame.dropna(subset=[metric]).sort_values(metric)
+    plot = frame.dropna(subset=[metric]).sort_values([metric, 'ticker', 'product'], ascending=[False, True, True])
     if plot.empty:
         st.info(bi('The selected metric has no comparable revenue history.', '선택한 지표를 계산할 수 있는 비교 매출 자료가 없습니다.'))
     else:
-        axis = {'growth': '%', 'cagr': '%', 'growth_contribution': bi('Percentage points', '%p')}.get(
-            metric, bi('USD billion', '십억 달러')
-        )
-        hover = {'cagr': ['cagr_period'], 'growth_contribution': ['change', 'company_change']}.get(metric, [])
-        fig = px.bar(plot, x=metric, y='label', color='ticker', orientation='h',
-                     color_discrete_sequence=['#007e79', '#7056ad', '#326bba'],
-                     category_orders={'label': plot['label'].iloc[::-1].tolist()},
-                     hover_data=hover, labels={
-                         'label': '', 'ticker': bi('Company', '회사'), 'cagr_period': bi('CAGR period', 'CAGR 기간'),
-                         'change': bi('Product change (USD bn)', '품목 매출 증감 (십억 달러)'),
-                         'company_change': bi('Company change (USD bn)', '회사 매출 증감 (십억 달러)'),
-                         metric: axis,
-                     })
-        fig.update_layout(height=max(290, 42 * len(plot) + 65), margin=dict(l=5, r=12, t=12, b=12),
-                          legend_orientation='h', yaxis_title='')
-        st.plotly_chart(fig, width='stretch')
+        st.caption(bi(
+            f'FY{year} · {markets[market]} · {len(plot)} of {len(frame)} product lines with comparable data',
+            f'{year} 회계연도 · {markets[market]} · 비교 가능 품목 {len(plot)}/{len(frame)}개',
+        ))
+        st.plotly_chart(_ranking_chart(plot, metric, metrics[metric]), width='stretch', config=CHART_CONFIG)
 
     frame['scope'] = frame[bi('scope_en', 'scope_ko')]
     labels = {
