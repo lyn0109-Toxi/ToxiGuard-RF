@@ -210,9 +210,16 @@ def render(tickers, year):
 
     st.subheader(labels[selected])
     similar = [(other, score) for other, score in layout[selected]['neighbors'] if score >= 0.10][:3]
+    st.caption(bi(
+        'English description word similarity (TF-IDF cosine score, 0–1). Neighbors shown have a score of at least 0.10; '
+        'at most three are listed, using the original scores. Verify the source text and product labels. '
+        'This score is not clinical relevance, therapeutic equivalence, safety, approval, or a predicted probability.',
+        '영문 설명의 단어 유사도(TF-IDF 코사인 점수, 0–1)입니다. 원래 점수가 0.10 이상인 항목을 최대 3개 표시합니다. '
+        '원문과 제품 허가사항을 확인하세요. 이 점수는 임상적 관련성, 치료 동등성, 안전성, 허가 여부 또는 예측 확률이 아닙니다.',
+    ))
     if similar:
-        st.caption(bi('Closest descriptions with cosine similarity ≥10%', '코사인 유사도 10% 이상인 가까운 적응증') + ' · ' +
-                   ' · '.join(f'{labels[other]} ({score:.0%})' for other, score in similar))
+        st.caption(bi('Closest descriptions (cosine score)', '가까운 설명 (코사인 점수)') + ' · ' +
+                   ' · '.join(f'{labels[other]} ({score:.2f})' for other, score in similar))
     st.caption(bi(
         'Indication links are based on FY2025 filings. The selected fiscal-year sales cover the full product '
         'or product family, including any other uses. '

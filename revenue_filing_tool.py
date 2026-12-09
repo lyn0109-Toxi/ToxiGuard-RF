@@ -23,6 +23,11 @@ SEC_ARCHIVE_URL = "https://www.sec.gov/Archives/edgar/data/{cik_plain}/{accessio
 
 DEFAULT_FORMS = ("10-K", "20-F")
 DEFAULT_USER_AGENT = "ToxiGuardRevenueTool/1.0 (set SEC_USER_AGENT with contact email)"
+TABLE_REVIEW_NOTE = (
+    "Evidence tier describes the source category, not verification of a table or its values. "
+    "Screened candidates are unverified and may not be revenue tables. "
+    "Review the original filing, table title, row labels, values, units, scope, and footnotes before use."
+)
 
 
 SOURCE_REGISTRY = [
@@ -223,6 +228,7 @@ class CandidateTable:
     source_url: str
     evidence_tier: str
     data: list[dict[str, str]]
+    screening_status: str = "unverified_candidate"
 
 
 def normalize_cik(value: Any) -> str:
@@ -624,7 +630,7 @@ def run_lookup(
         "source_policy": {
             "primary_source": "SEC EDGAR filing and SEC XBRL Company Facts API",
             "evidence_tier": "A",
-            "review_note": "Use candidate product tables as official disclosed tables; manually confirm row labels and footnotes in the source filing.",
+            "review_note": TABLE_REVIEW_NOTE,
         },
         "total_revenue_facts": [asdict(fact) for fact in facts],
         "total_revenue_facts_error": facts_error,
@@ -678,6 +684,7 @@ def render_lookup_markdown(result: dict[str, Any]) -> str:
         lines.append(f"- No structured total revenue fact extracted.{f' Error: {error}' if error else ''}")
 
     lines.extend(["", "## Candidate Product / Revenue Tables", ""])
+    lines.extend([TABLE_REVIEW_NOTE, ""])
     tables = result.get("candidate_product_revenue_tables", [])
     if not tables:
         lines.append("- No candidate product revenue table found by the automated screen.")
@@ -687,6 +694,7 @@ def render_lookup_markdown(result: dict[str, Any]) -> str:
                 f"### Table {table['rank']} - score {table['score']}",
                 "",
                 f"Reason: {table['reason']}",
+                f"Screening status: {table.get('screening_status', 'unverified_candidate')}",
                 f"Rows/columns: {table['rows']} x {table['columns']}",
                 f"Source: {table['source_url']}",
                 "",
