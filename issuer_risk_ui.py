@@ -161,11 +161,13 @@ def render_stress_inputs(tickers, year, company_totals, pipeline_inputs):
         for ticker in eligible:
             st.markdown(f'**{ticker}**')
             exposure = 0.0
+            has_exposure_reference = False
             start_year = year + 3
             if ticker in EXPOSURE_REFERENCES:
                 product, default_year, timing_en, timing_ko, timing_url = EXPOSURE_REFERENCES[ticker]
                 sale = sales.get((ticker, product))
-                if sale:
+                if sale and sale.get('revenue') is not None:
+                    has_exposure_reference = True
                     exposure = round(EXPOSURE_OVERRIDES.get((ticker, year), sale['revenue']), 3)
                     st.caption(bi(
                         f'FY{year} U.S. sales reference for editable exposure · USD {exposure:,.3f} bn · '
@@ -176,6 +178,17 @@ def render_stress_inputs(tickers, year, company_totals, pipeline_inputs):
                 if year == 2025:
                     start_year = default_year
                     st.caption(bi(timing_en, timing_ko) + ' ' + f"[{bi('Patent disclosures', '특허 공시 원문')}]({timing_url})")
+
+            if not has_exposure_reference:
+                st.warning(bi(
+                    'No matching disclosed reference amount was loaded for this company and year. The initial 0 is not evidence of no exposure or no risk; verify a source and enter an assumption. An existing session value may be retained; check the input below.',
+                    '불러온 자료에서 이 회사와 연도의 공시 참고 금액이 미확인입니다. 최초 0은 노출이나 위험이 없다는 증거가 아닙니다. 출처를 확인한 뒤 직접 입력하세요. 기존 세션 입력값은 유지될 수 있으므로 아래 값을 확인하세요.',
+                ))
+            elif exposure > company_totals[ticker]:
+                st.warning(bi(
+                    f'The reported reference is USD {exposure:,.3f} bn, above the company revenue cap of USD {company_totals[ticker]:,.3f} bn. The initial suggested input is capped at USD {company_totals[ticker]:,.3f} bn. An existing session value may be retained; check the input below.',
+                    f'공시 참고값 {exposure:,.3f}십억 달러는 회사 총매출 상한 {company_totals[ticker]:,.3f}십억 달러를 초과합니다. 최초 제안 입력값은 상한인 {company_totals[ticker]:,.3f}십억 달러입니다. 기존 세션 입력값은 유지될 수 있으므로 아래 값을 확인하세요.',
+                ))
 
             debt_schedule = {}
             if year == 2025 and ticker in DEBT_REFERENCES:
