@@ -1190,6 +1190,7 @@ def build_html_report(
 
 def main() -> None:
     from nora_ui import render
+    from sidebar_contact import render_sidebar_contact
 
     st.set_page_config(
         page_title="ToxiGuard-RF",
@@ -1198,6 +1199,7 @@ def main() -> None:
         initial_sidebar_state="auto",
     )
     render(sys.modules[__name__])
+    render_sidebar_contact()
 
 
 if __name__ == "__main__":
