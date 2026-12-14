@@ -17,6 +17,16 @@ The Streamlit Cloud entrypoint remains `streamlit_app.py` in the repository root
 Deploy all files together, including `nora_data.py`, `nora_ui.py`, `data/`, and
 `.streamlit/config.toml`. Uploading only `app.py` is insufficient.
 
+## Developer & feedback
+
+Every workspace includes a bilingual developer and feedback section at the end
+of the sidebar, matching ToxiGuard CTI. It lists Youngnam Lee · ToxiGuard and
+the public contact email, and links to the dedicated ToxiGuard RF feedback form.
+**Email the developer** opens an in-app window with a copyable address,
+Gmail compose link and default email-app option. The email subject identifies
+ToxiGuard RF. The app does not send email or include model inputs in the links.
+Deploy `sidebar_contact.py` together with `app.py`.
+
 ## What the initial screen contains
 
 The bundled dataset contains **2023–2025** annual consolidated revenue for
