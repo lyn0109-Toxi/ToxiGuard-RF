@@ -109,6 +109,27 @@ def product_comparison(tickers, year, company_totals, market='world'):
     return sorted(records, key=lambda row: (-row['revenue'], row['ticker'], row['product']))
 
 
+def _growth_evidence_frame(frame, year):
+    """Present the existing values and sources without filling missing data."""
+    labels = {
+        'ticker': bi('Company', '회사'), 'product': bi('Product', '품목'),
+        'current_year': bi('Comparison fiscal year', '비교 회계연도'),
+        'revenue': bi('Current revenue (USD bn)', '비교 연도 매출 (십억 달러)'),
+        'source': bi('Current source', '비교 연도 출처'),
+        'prior_year': bi('Prior fiscal year', '전년 회계연도'),
+        'prior_revenue': bi('Prior revenue (USD bn)', '전년 매출 (십억 달러)'),
+        'prior_source': bi('Prior source', '전년 출처'),
+        'cagr_start_year': bi('CAGR starting fiscal year', 'CAGR 시작 회계연도'),
+        'cagr_base_revenue': bi('CAGR starting revenue (USD bn)', 'CAGR 시작 연도 매출 (십억 달러)'),
+        'cagr_base_source': bi('CAGR starting source', 'CAGR 시작 연도 출처'),
+    }
+    values = frame.copy()
+    values['current_year'] = year
+    values['prior_year'] = year - 1
+    values['cagr_start_year'] = pd.array(values['cagr_start_year'], dtype='Int64')
+    return values[list(labels)].rename(columns=labels)
+
+
 def _ranking_chart(plot, metric, metric_label):
     unit, precision, suffix = {
         'revenue': (bi('USD billions', '십억 달러'), ',.3f', ''),
@@ -313,6 +334,25 @@ def render(tickers, year, company_totals, *, product_keys=None, key_prefix='prod
     else:
         del labels['share']
     st.dataframe(frame[list(labels)].rename(columns=labels), hide_index=True, width='stretch', column_config=columns)
+    with st.expander(bi('Growth calculation values and sources', '성장률 계산값과 출처')):
+        st.caption(bi(
+            f'Comparison FY{year}; prior year FY{year-1}. CAGR starts in the shown fiscal year and ends in FY{year}. '
+            'Amounts are in USD billions for the selected geography. Blank values or sources are unavailable, not zero; '
+            'amounts are displayed to three decimals. Open the filings to verify scope and original precision.',
+            f'비교 회계연도 {year}년 · 전년 {year-1}년. CAGR은 표시된 시작 회계연도부터 {year}년까지입니다. '
+            '금액은 선택한 지역의 십억 달러 단위입니다. 빈 값이나 출처는 미확인이며 0이 아닙니다. '
+            '화면 금액은 소수점 셋째 자리로 표시합니다. 범위와 원래 정밀도는 공시에서 확인하세요.',
+        ))
+        evidence = _growth_evidence_frame(frame, year)
+        money_labels = [bi('Current revenue (USD bn)', '비교 연도 매출 (십억 달러)'),
+                        bi('Prior revenue (USD bn)', '전년 매출 (십억 달러)'),
+                        bi('CAGR starting revenue (USD bn)', 'CAGR 시작 연도 매출 (십억 달러)')]
+        source_labels = [bi('Current source', '비교 연도 출처'), bi('Prior source', '전년 출처'),
+                         bi('CAGR starting source', 'CAGR 시작 연도 출처')]
+        st.dataframe(evidence, hide_index=True, width='stretch', column_config={
+            **{label: st.column_config.NumberColumn(format='%.3f') for label in money_labels},
+            **{label: st.column_config.LinkColumn(display_text=bi('Open', '열기')) for label in source_labels},
+        })
     exported = frame.drop(columns=['label', 'scope']).rename(columns={
         'revenue': 'revenue_usd_billions', 'prior_revenue': 'prior_revenue_usd_billions',
         'change': 'yoy_change_usd_billions',
